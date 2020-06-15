@@ -1,0 +1,4 @@
+- link to imputation and genotype preparation steps (perhaps also on this github repo)
+- instructions for creating QC plots using Seurat or Scanpy for example
+- instructions for running/installing pipeline
+- instructions for preparing data for next WG pipelines?
