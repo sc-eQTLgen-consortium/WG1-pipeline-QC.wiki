@@ -1,7 +1,7 @@
 The purpose of this repository is to provide references and instructions for preparation of data for the sceQTL-Gen Consortium prior to use by the Working Group 2 (Cell Classification) and Working Group 3 (eQTL Detection).
 
 There are four major steps that this group is addressing with data preprocessing:
-1. The first step is to impute the SNP genotype file. This will be used for demultiplexing and for eQTL detection
-1. The second step is to use demultiplexing and doublet detection softwares to assign cells to individuals and to remove doublet droplets
-1. The third step is to analyze the quality metrics of the data. These data and results should be fully discussed with members of WG1 too choose effective thresholds for each dataset
-1. Final data preparation for WG2
+1. The first step is to [impute the SNP genotypes](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation). This will be used for demultiplexing and for eQTL detection.
+1. The second step is to [demultiplex and identify doublets](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal). This will allow droplets containing single cells to be assigned to an individual and droplets that contain two cells to be removed.
+1. The third step is to [analyze the quality metrics](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering) of the data. These data and results should be fully discussed with members of WG1 too choose effective thresholds for each dataset
+1. The last step is the [final data preparation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/4-Data-Preparation-for-sceQTL-Gen-WG2) for WG2 to conduct cell classification
