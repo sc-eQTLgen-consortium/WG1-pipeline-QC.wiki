@@ -15,6 +15,7 @@ The complete pipeline was built in Snakemake in order to provide reproducibility
 
 ### Required Input
 _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Guidelines_
+1. hg38 fasta reference
 1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
     - Tab separated
     - It is assumed that the pool names will be contained within  
@@ -87,4 +88,32 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
     - No header
     - Assumed that the file name contains the pool name somewhere within it
 
+1. You will also need the pipeline and additional files in this github repository. It can be cloned with 
+    ```bash
+    git clone https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC.git
+    ```
+
+1. Lastly you will need the singularity bucket (has all softwares needed for the pipeline installed for consistency across different systems). Unfortunately, singularity buckets are too large to keep on github so you will have to download it from ____________ with 
+```
+```
+
+### Running the Pipeline
+[Snakemake](https://snakemake.readthedocs.io/en/stable/) is a pipeline builder that has lots of functionality. All of the steps for running the softwares used for demultiplexing and doublet detection for this pipeline have been built into the snakemake infrastructure. Once all the softwares have run, the pipeline will also run steps to merge the results together, assign final droplet types and provide QC figures for selecting final thresholding. 
+
+Ideally you would just run the pipeline and it would output all of those results. However, there are two softwares that require user input in order to ensure that the thresholds are adequate. If the thresholds are not well chosen by the software, you will have to rerun those steps before moving on. This has been built into the pipeline by ensuring that it will not move forward with merging results from multiple softwares until you have confirmed that the outputs look sufficient. We will provide examples of pools that are adequate to move forward as well as examples of pools that need further testing and thresholding before moving forward in the instructions below.
+
+1. The first step is to copy the sceQTL-Gen-Demultiplex.yaml from the github directory to a working directory.
+    - Snakemake uses the contents of this file for running all the steps of the pipeline
+1. Then you will need to edit the contents of this file to reflect the file locations on your system
+    - This file has all the possible parameters that you could change for the pipeline. However, most of the parameters shouldn't require editing so we have organized them into 4 main categories:
+      - File locations on your system that require your input
+      - Parameters that more often need to be edited but are not required to be changed
+      - Parameters that will need to be changed if manual rerun of the two softwares that require user monitoring is needed
+      - Parameters that usually do not need to be edited for each of the softwares
+    - Within each of these categories, we also have separated the arguments for each software into separate sections for clarity
+
+1. After you have provided the correct file locations
+
+
+    - Note that some of the softwares use very large amounts of memory and can take a long time to run. By using `--restart-times`, you can decide how many times snakemake will automatically restart the same job and it will use more memory with each rerun. So if the original job uses 20Gb of memory and 1 thread, the first time, it will try to use 20Gb, if it fails, it will automatically rerun with 40Gb, then 60Gb and so on.
 
