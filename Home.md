@@ -16,26 +16,40 @@ The complete pipeline was built in Snakemake in order to provide reproducibility
 
 ### Required Input
 _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Guidelines_
+1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
+    - Tab separated
+    - It is assumed that the pool names will be contained within  
+    - *Note that the file must have a header*
+ 
+    | Pool   | N Individuals |
+    |--------|:-------------:|
+    | Pool1  | 8             |
+    | Pool2  | 5             |
+    | ...    | ...           |
+    | Pooln  | 16            |
+
 1. **Reference genotypes vcf**
     - Imputed and prepared per consortium guidelines
     - Filtered for SNPs overlapping exons with MAF >= 0.05 
     - Some example code of how this can be done is shown below
-        - A bed file containing exons can be obatined from UCSC or another resource
+        - A bed file containing exons can be obtained from UCSC or another resource. Instructions for getting the bed from UCSC are in the [Additional Resources](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#exon-locations-bed) tab
 
     ```bash
+    ##### Filter the Imputed SNP Genotype by Minor Allele Frequency (MAF) #####
     bcftools filter \
-        --include 'MAF>=0.05' \
-        -O v \
-        --output MAF0.05.vcf input.vcf.gz
-    
+        --include 'MAF>=0.05' \               ## Filter by SNPs that have MAF >= 0.05
+        -O v \                                ## Output a vcf
+        --output MAF0.05.vcf input.vcf.gz     ## Output a file named "MAF0.05.vcf" and use "input.vcf.gz" as the input file
+
+    ##### Filter the vcf by SNPs overlapping Exons #####
     vcftools \
-         --vcf MAF0.05.vcf \
-         --max-alleles 2 \
-         --remove-indels \
-         --bed exons_locations.bed \
-         --recode \
-         --recode-INFO-all \
-         --out MAF0.05.ExonFiltered.vcf
+         --vcf MAF0.05.vcf \                  ## Use the vcf filtered in the last step as the input for exon 
+         --max-alleles 2 \                    ## Use just locations that have 2 alleles
+         --remove-indels \                    ## Keep just SNPs, no indels
+         --bed exons_locations.bed \          ## bed file with exon locations 
+         --recode \                           ## Write out a new file that has been filtered with the indicated parameters
+         --recode-INFO-all \                  ## Keep all of the INFO fields from the original vcf
+         --out MAF0.05.ExonFiltered.vcf       ## Output filename
     ```
 1. **Bam of output aligned reads from cells**
 1. **10x output directory or directory containing the following**
@@ -43,7 +57,7 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
     - genes.tsv (or features.tsv.gz)
     - barcodes.tsv (or barcodes.tsv.gz)
   
-    This pipeline assumes the follwing structure for finding the bam and counts file directories:
+    This pipeline assumes the following structure for finding the bam and counts file directories:
  
      ```bash
      parent_data_directory
@@ -64,12 +78,18 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
      └──...
      ```
      We make the following assumptions when finding files:
-     - assumes that there is only one bam file within the Pool directory
-     - assumes that the files to be used are in a directory that contains the word "filtered" in the name
+     - The names of the pool directories are the same as those input into the Sample Table **or** the names of the pools in the Sample Table are contained somewhere within the name of the pool directories that contain the bam and matrix files
+     - There is only one bam file within the Pool directory
+     - The files to be used are in a directory that contains the word "filtered" in the name
 
-1. **Sample table that has Pools in the first column and the number of individuals per pool in the second column**
-    - *Note that the file must have a header*
- 
+1. **Directory containing files with individuals in each pool**
+    - Directory should contain a file for each pool that has the ID of each individual that matches the ID used in the reference genotypes vcf
+    - The individuals should be separated by a new line
+    - No header
+    - Assumed that the file name contains the pool name somewhere within it
+
+
+
 ## QC Filtering
 
 
