@@ -37,8 +37,8 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
          --recode-INFO-all \
          --out MAF0.05.ExonFiltered.vcf
     ```
-1. Bam of output aligned reads from cells
-1. 10x output directory or directory containing the following
+1. **Bam of output aligned reads from cells**
+1. **10x output directory or directory containing the following**
     - matrix.mtx (or matrix.mtx.gz)
     - genes.tsv (or features.tsv.gz)
     - barcodes.tsv (or barcodes.tsv.gz)
@@ -67,8 +67,8 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
      - assumes that there is only one bam file within the Pool directory
      - assumes that the files to be used are in a directory that contains the word "filtered" in the name
 
-1. Sample table that has Pools in the first column and the number of individuals per pool in the second column
-    - **Note that the file must have a header**
+1. **Sample table that has Pools in the first column and the number of individuals per pool in the second column**
+    - *Note that the file must have a header*
  
 ## QC Filtering
 
