@@ -1,6 +1,4 @@
-
-## Demultiplexing and Doublet Detection
-### Background and Introduction
+# Background and Introduction
 In order to enable consistency for QC of the datasets used for the sceQTL-Gen Consortium, demultiplexing and doublet detection has been built into a snakemake pipeline leveraging [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) environments to maintain consistency across different compute structures. We identified five softwares to use for the sceQTL-Gen Consortium by testing the combination of 10 demultiplexing and doublet detection softwares with multiple intersectional methods (manuscript in process). The five softwares include two SNP-based demultiplexing and doublet detection softwares:
 
 - [popscle-demuxlet](https://github.com/statgen/popscle/wiki)
@@ -13,7 +11,7 @@ and three transcriptome-based doublet detection softwares:
 
 The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) buckets to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input in the provided text files for each pool they are demultiplexing. Below are the intructions for running the demultiplexing and doublet detection software.
 
-### Required Input
+# Required Input
 _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Guidelines_
 1. **hg38 fasta reference**
 1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
@@ -106,7 +104,10 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
     - Lastly, you will need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
     - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
 
-### Running the Pipeline
+
+
+
+# Running the Pipeline
 Phew, ok, now that you have prepared all of the inputs, downloaded all the materials and installed the software, you are ready to run the pipeline. All of the steps for running the softwares used for demultiplexing and doublet detection for this pipeline have been built into a [snakemake](https://snakemake.readthedocs.io/en/stable/) infrastructure using softwares installed in a [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) bucket. Once all the softwares have run, the pipeline will also run steps to merge the results together, assign final droplet types and provide QC figures for selecting final thresholding. 
 
 Ideally you would just run the pipeline and it would output all of those results. However, there are two softwares that require user input in order to ensure that the thresholds are adequate. If the thresholds are not well chosen by the software, you will have to rerun those steps before moving on. This has been built into the pipeline by ensuring that it will not move forward with merging results from multiple softwares until you have confirmed that the outputs look sufficient. We will provide examples of pools that are adequate to move forward as well as examples of pools that need further testing and thresholding before moving forward in the instructions below.
