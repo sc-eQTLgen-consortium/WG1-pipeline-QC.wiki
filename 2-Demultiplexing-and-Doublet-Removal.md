@@ -263,9 +263,27 @@ Ideally you would just run the pipeline and it would output all of those results
 
     ![image](https://user-images.githubusercontent.com/44268007/88886500-c539d980-d279-11ea-82e9-d6bb63ad856f.png)
     
-    - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. Type "PASS" next to the pools that passed and "FAIL" next to the pools that failed the 
+    - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. Type "PASS" next to the pools that passed and "FAIL" next to the pools that failed the manual inspection. The pipeline will not proceed until all samples are indicated as "PASS"
     - In the event that this figure does not appear to reach convergence, you will have to manually rerun DoubletDetection by changing "run_DoubletDetection_manual" to True in the "DoubletDetection_manual" section of the configuration and altering the other parameters in this section. Please note that you have to indicate the pools that need to be rerun in this section as well. Then you would run the job with the same snakemake commands as before. Be aware that the files in the DoubletDetection directly will be overwritten by running this manual step.
 
+1. Next let's check the scrublet results to see if the thresholding was well chosen. Take a look at the "doublet_score_histogram.png" in each of the scrublet directories in each of the pool directories. You want to see that the threshold that was automatically selected nicely separates a bimodal distribution like below:
+
+    ![image](https://user-images.githubusercontent.com/44268007/88887847-5f028600-d27c-11ea-8552-723bdf7ae187.png)
+    - In order to identify which scrublet results should be used for downstream analyses, you need to decide which percentile variable gene threshold resulted in the  best simulated doublet bimodal distribution with an effectively set threshold. Enter that number (ie 90) into the second column of the tab separated file in `outdir/manual_selections/scrublet/scrublet_percentile_manual_selection.tsv` next to that pool. If you are not happy with any of the scrublet results, leave the second column of that row empty and use the manual rerun function. The pipeline will not proceed until all pools have a value in the second column.
+    - Occasionally, scrublet does not choose an appropriate threshold so it will have to be set manually. Here is an example figure from that situation:
+      ![image](https://user-images.githubusercontent.com/44268007/88889203-ed780700-d27e-11ea-9104-60d7015f2510.png)
+    - In this situation, you would want to find the percentile level that results in the best bimodal distribution of the simulated doublets and then rerun with different parameters by setting "run_scrublet_manual" to True in the "scrublet_manual" section and putting that pool name in the list of pools to rerun in the "scrublet_manual_threshold_pools" parameter and directly selecting the threshold location in the "scrublet_manual_threshold_thresholds". Then you would run the job with the same snakemake commands as before. Be aware that if you use one of the variable gene percentiles originally used, the contents of that directory will be overwritten by this manual step.
+
+1. Ok, done with the hard part. Now that you have decided whether DoubletDetection and scrublet effectively identified doublets for each of your pools, make sure that you have all the rows of the second column in the manual_selections files filled in with appropriate values. Now the pipeline will proceed with the final steps of merging the results, identifying final cell types and producing QC figures. Let's make sure that is what will be run by doing a dry run:
+    ```
+    snakemake \                                                       ## Run snakemake
+      --snakefile $SNAKEFILE \                                        ## Tell snakemake which snakefile to use (defined above)
+      --configfile $CONFIG \                                          ## Tell snakemake which configuration yaml file to use (defined above)
+      --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
+      --reason                                                        ## Tell me why you want to run the each job
+    ```
+    - Here is the output for the dry run with one pool:
+    ![image](https://user-images.githubusercontent.com/44268007/88883136-b6035d80-d272-11ea-8dcb-c16303b7595c.png)
 
 
 
