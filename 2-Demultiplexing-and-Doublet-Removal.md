@@ -299,14 +299,48 @@ Ideally you would just run the pipeline and it would output all of those results
 
     - As you can see, the first jobs that will be run are jobs to check whether the your input is complete, then the results from each of the softwares will be combined into a single tab separated file, the individual IDs will be added for the souporcell results (which just identifies clusters by default but doesn't assign individual IDs to them). Then a few final checks will be done before producing the final QC figures.
 
-1. The QC figures use [Seurat](https://satijalab.org/seurat/) to merge and process the data so the amount of memory that will be needed for this step will be dependent on the number of pools you use but like all other steps, this will rerun if it fails with more memory, linear to the number of rerun attempts. The final directory structure should be similar to the following with the new directories and file highlighted in red:
-    
+1. Let's run the final steps of the pipeline with the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) command as before:
+    ```
+    nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
+      snakemake \                                                     ## the snakemake command
+        --snakefile $SNAKEFILE \                                      ## tell snakemake what snakefile to use
+        --configfile $CONFIG \                                        ## tell snakemake where the configuration yaml is (defined above)
+        --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
+        --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
+        --use-singularity \                                           ## Tell snakemake that you will be using a singularity bucket
+        --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
+        --keep-going \                                                ## If one job fails, keep running independent jobs
+        --cluster \                                                   ## Tell snakemake to run these on the cluster
+            "qsub -S /bin/bash \                                      ## The cluster command will depend on your system. Our HPC is sge
+            -q short.q \                                              ## The name of the queue you want to use. Some of the jobs can take quite some time so you may have to use a longer queue accordingly
+            -r yes \                                                  ## Indicates that the job can be rerun
+            -pe smp {threads} \                                       ## The number of threads the job will use. This is pulled directly from the snakemake file for each independent job but is defined by the user in the configuration yaml file for each job
+            -l tmp_requested={resources.disk_per_thread_gb}G \        ## The amount of disk space that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
+            -l mem_requested={resources.mem_per_thread_gb}G \         ## The amount of memory that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
+            -e $LOG \                                                 ## The log directory that the cluster errors should be written to
+            -o $LOG \                                                 ## The log directory that the cluster output should be written to
+            -j y \                                                    ## I like to have the error and output files combined into a single file so I don't have extra
+            -V" \                                                     ## Pass everything defined in the current environment to the job
+    > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &                      ## Since I don't want to watch all the output from snakemake appear on my screen for ages, have it write out to a file and tell it to run in the background
+    ```
+
+    - The QC figures use [Seurat](https://satijalab.org/seurat/) to merge and process the data so the amount of memory that will be needed for this step will be dependent on the number of pools you use but like all other steps, this will rerun if it fails with more memory, linear to the number of rerun attempts. The f
+
+1. Following completion of these last steps, your final directory structure should be similar to the following with the new directories and file highlighted in red:
     <p align="left">
       <img width="460" height="700" src="https://user-images.githubusercontent.com/44268007/88893958-4c8d4a00-d286-11ea-86fa-f8cc246b9d84.png">
     </p>
     <p align="left">
       <img width="460" height="700" src="https://user-images.githubusercontent.com/44268007/88893998-5c0c9300-d286-11ea-98a3-d29e255e13db.png">
     </p>
+
+1. Now you should check the assignments of individuals to the clusters identified by souporcell. Those results are located in each pool directory in the `souporcell/genotype_correlations/` directory. Take a look at the `pearson_correlation.png` which should have the pearson correlation between each cluster identified by souporcell and the individuals individuals that were in that pool. Your figure should look similar to:
+
+    ![image](https://user-images.githubusercontent.com/44268007/88897912-32a23600-d28b-11ea-8e2b-9d377d726909.png)
+    - As you can see, each individual (x-axis) is highly correlated with one souporcell cluster (y-axis). Double check that this is true for all of your pools as well.
+    - The final key used for assigning individuals to clusters is also in this directory: `Genotype_ID_key.txt`
+
+
 
     - As you can see, in the QC_figures directory, a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
        - `seurat_object_all_pools_all_barcodes_all_metadata.rds` has all the droplets from all pools and includes all the metadata including all the results from `CombinedDropletAssignments_w_genotypeIDs.tsv` from the `CombinedResults` directory in each pool
