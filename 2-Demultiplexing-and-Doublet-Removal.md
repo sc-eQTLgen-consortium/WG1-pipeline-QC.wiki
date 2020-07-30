@@ -15,6 +15,7 @@ The complete pipeline was built in Snakemake in order to provide reproducibility
 _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Guidelines_
 1. **hg38 fasta reference**
 1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
+    - An example is provided in this github repository labled `SampleSheet_example.txt`
     - Tab separated
     - It is assumed that the pool names will be contained within  
     - *Note that the file must have a header*
