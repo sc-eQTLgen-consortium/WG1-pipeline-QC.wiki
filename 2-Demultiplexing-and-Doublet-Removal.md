@@ -283,9 +283,36 @@ Ideally you would just run the pipeline and it would output all of those results
       --reason                                                        ## Tell me why you want to run the each job
     ```
     - Here is the output for the dry run with one pool:
-    ![image](https://user-images.githubusercontent.com/44268007/88883136-b6035d80-d272-11ea-8dcb-c16303b7595c.png)
+    ![image](https://user-images.githubusercontent.com/44268007/88890725-303ade80-d281-11ea-981e-52d6494e44ab.png)
+
+1. Let's take a look at the dag for this last snakemake run using the same snakemake command:
+    ```
+    snakemake \                                                       ## Run snakemake
+        --snakefile $SNAKEFILE \                                      ## Tell snakemake which snakefile to use
+        --configfile $CONFIG \                                        ## use the configuration yaml file that you edited
+        --dag | \                                                     ## Make a directed acyclic graph
+        dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
+            > dag.svg                                                 ## Write out to a file name dag.svg
+    ```
+
+    ![image](https://user-images.githubusercontent.com/44268007/88891047-a2abbe80-d281-11ea-8b42-532aab6c3827.png)
+
+    - As you can see, the first jobs that will be run are jobs to check whether the your input is complete, then the results from each of the softwares will be combined into a single tab separated file, the individual IDs will be added for the souporcell results (which just identifies clusters by default but doesn't assign individual IDs to them). Then a few final checks will be done before producing the final QC figures.
+
+1. The QC figures use [Seurat](https://satijalab.org/seurat/) to merge and process the data so the amount of memory that will be needed for this step will be dependent on the number of pools you use but like all other steps, this will rerun if it fails with more memory, linear to the number of rerun attempts. The final directory structure should be similar to the following with the new directories and file highlighted in red:
+    
+    <p align="left">
+      <img width="460" height="700" src="https://user-images.githubusercontent.com/44268007/88893958-4c8d4a00-d286-11ea-86fa-f8cc246b9d84.png">
+    </p>
+    <p align="left">
+      <img width="460" height="700" src="https://user-images.githubusercontent.com/44268007/88893998-5c0c9300-d286-11ea-98a3-d29e255e13db.png">
+    </p>
+
+    - As you can see, in the QC_figures directory, a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
+       - `seurat_object_all_pools_all_barcodes_all_metadata.rds` has all the droplets from all pools and includes all the metadata including all the results from `CombinedDropletAssignments_w_genotypeIDs.tsv` from the `CombinedResults` directory in each pool
+      - `seurat_object_all_pools_all_barcodes_final_assignments.rds` has all the droplets from all pools and includes just the final droplet types and cell assignments as they are in the `Final_Assignments_demultiplexing_doublets.txt` from the `CombinedResults` directory in each pool
+      -  `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` only contains singlets as identified in the `Final_Assignments_demultiplexing_doublets.txt` has that information in the metadata slot of the seurat object.
 
 
-
-
+data a number of QC figures have been generated from the singlets identified across all pools in the analysis. These can be used for discussion with the consortium 
 
