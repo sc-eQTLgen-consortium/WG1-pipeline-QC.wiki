@@ -136,9 +136,10 @@ Ideally you would just run the pipeline and it would output all of those results
     ```
     CONFIG=/path/to/edited/sceQTL-Gen_Demultiplex.yaml
     ```
-    - Finally, let's define a location that we would like to keep the cluster log outputs
+    - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory
     ```
     LOG=/path/to/cluster/log/outputs
+    mkdir -p $LOG
     ```
 
 1. Finally, we can run snakemake. First let's do a "dry run".  This will allow snakemake to check all our files and tell us which jobs it will run:
@@ -197,9 +198,76 @@ Ideally you would just run the pipeline and it would output all of those results
       ```
       --resources mem_mb=500000                                       ## If you have 10 jobs that are trying to use 100GB each, only 5 of them will be run at a time
       ```
-      - There are many additional parameters that can be use by snakemake which can be found on their [website](https://snakemake.readthedocs.io/en/stable/executing/cli.html)
+      - There are many additional parameters that can be used by snakemake which can be found on their [website](https://snakemake.readthedocs.io/en/stable/executing/cli.html)
       - Souporcell and popscle can take up to a day or so to run. Popscle-pileup (the step before using demuxlet) also uses a huge amount of resources and will fail if it doesn't have enough memory. However remember that if you use the `--restart-times` option, this will enable it to restart automatically with more memory.
 
-1. Once those jobs have finished running
+1. Once those jobs have finished running you should have a data structure similar to this:
+    - There should be one manual_selections folder and one folder for each of the pools with subdirectories for each of the softwares.
+
+    ![image](https://user-images.githubusercontent.com/44268007/88882473-33c66980-d271-11ea-9e92-c7bf07df9638.png)
+
+1. Now we can run the next steps of the pipeline: DoubletDetection and Scrublet. These two softwares requires that the user look at the output and decide if the thresholding is reasonable. Scrublet is sensitive to which percentile of variable genes are used for simulating and identifying doublets so, by default, we run scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Let's take a look at the jobs that will be run with a "dry run" using the same code as before:
+    ```
+    snakemake \                                                       ## Run snakemake
+      --snakefile $SNAKEFILE \                                        ## Tell snakemake which snakefile to use (defined above)
+      --configfile $CONFIG \                                          ## Tell snakemake which configuration yaml file to use (defined above)
+      --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
+      --reason                                                        ## Tell me why you want to run the each job
+    ```
+    - Here is the output for the dry run with one pool:
+    ![image](https://user-images.githubusercontent.com/44268007/88883136-b6035d80-d272-11ea-8dcb-c16303b7595c.png)
+    - As you can see, there is 1 job that will be run for DoubletDetection and 4 that will be run for scrublet
+
+1. Let's take a look at the dag using the same code as before:
+    ```
+    snakemake \                                                       ## Run snakemake
+        --snakefile $SNAKEFILE \                                      ## Tell snakemake which snakefile to use
+        --configfile $CONFIG \                                        ## use the configuration yaml file that you edited
+        --dag | \                                                     ## Make a directed acyclic graph
+        dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
+            > dag.svg                                                 ## Write out to a file name dag.svg
+    ```
+    - Here is the dag for the one pool that we already ran the first set of jobs for:
+    ![image](https://user-images.githubusercontent.com/44268007/88884838-8e15f900-d276-11ea-9c1a-4ca89fbc6e83.png)
+    - As you can see, snakemake uses dashed lines for the jobs that are completed and solid lines for the jobs that still have to be run 
+
+1. Now let's run those jobs: the 1 DoubletDetection job and the 4 scrublet jobs using the same code as before:
+    ```
+    nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
+      snakemake \                                                     ## the snakemake command
+        --snakefile $SNAKEFILE \                                      ## tell snakemake what snakefile to use
+        --configfile $CONFIG \                                        ## tell snakemake where the configuration yaml is (defined above)
+        --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
+        --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
+        --use-singularity \                                           ## Tell snakemake that you will be using a singularity bucket
+        --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
+        --keep-going \                                                ## If one job fails, keep running independent jobs
+        --cluster \                                                   ## Tell snakemake to run these on the cluster
+            "qsub -S /bin/bash \                                      ## The cluster command will depend on your system. Our HPC is sge
+            -q short.q \                                              ## The name of the queue you want to use. Some of the jobs can take quite some time so you may have to use a longer queue accordingly
+            -r yes \                                                  ## Indicates that the job can be rerun
+            -pe smp {threads} \                                       ## The number of threads the job will use. This is pulled directly from the snakemake file for each independent job but is defined by the user in the configuration yaml file for each job
+            -l tmp_requested={resources.disk_per_thread_gb}G \        ## The amount of disk space that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
+            -l mem_requested={resources.mem_per_thread_gb}G \         ## The amount of memory that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
+            -e $LOG \                                                 ## The log directory that the cluster errors should be written to
+            -o $LOG \                                                 ## The log directory that the cluster output should be written to
+            -j y \                                                    ## I like to have the error and output files combined into a single file so I don't have extra
+            -V" \                                                     ## Pass everything defined in the current environment to the job
+    > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &                      ## Since I don't want to watch all the output from snakemake appear on my screen for ages, have it write out to a file and tell it to run in the background
+    ```
+
+1. These jobs should not take as many resources or as long as the previous jobs so they should be done in a matter of hours. When they have completed, the data structure in your output directory should be similar to the following example with just one pool. The new directories and files are highlighted in red:
+    ![image](https://user-images.githubusercontent.com/44268007/88886063-de8e5600-d278-11ea-853b-a41a2579630d.png)
+
+1. Now comes the manual part of the pipeline. Let's start with the doublet detection output. Take a look at the "convergence_test.pdf" in the DoubletDetection folder in each Pool directory. Ideally, the doublet number predicted should converge toward a common number similar to the figure below:
+
+    ![image](https://user-images.githubusercontent.com/44268007/88886500-c539d980-d279-11ea-82e9-d6bb63ad856f.png)
+    
+    - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. Type "PASS" next to the pools that passed and "FAIL" next to the pools that failed the 
+    - In the event that this figure does not appear to reach convergence, you will have to manually rerun DoubletDetection by changing "run_DoubletDetection_manual" to True in the "DoubletDetection_manual" section of the configuration and altering the other parameters in this section. Please note that you have to indicate the pools that need to be rerun in this section as well. Then you would run the job with the same snakemake commands as before. Be aware that the files in the DoubletDetection directly will be overwritten by running this manual step.
+
+
+
+
 
 
