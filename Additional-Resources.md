@@ -1,4 +1,15 @@
 # References 
+
+## Fasta Reference
+A genome fasta can be obtained from [ENSEMBL](http://asia.ensembl.org/info/data/ftp/index.html).  Following is an example for the most recent release - release 100 - as of 30 July, 2020. You will have to substitute the release number with the most updated release for the most current genome version.
+
+```
+rsync -av rsync://ftp.ensembl.org/ensembl/pub/release-100/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.chromosome.* .
+
+zcat /share/ScratchGeneral/drenea/References/ENSEMBLfasta/Homo_sapiens.GRCh38.dna.chromosome.* >> genome.fa
+```
+
+
 ## Exon Locations bed 
 A bed of exon locations can be obtained from UCSC genome browser with the following steps:
 * Go the the [UCSC Table Browser](https://genome.ucsc.edu/cgi-bin/hgTables?hgsid=865858089_Lmu1LHqwcjfSIKykY7g0YNZ7HIgq&clade=mammal&org=Human&db=hg38&hgta_group=genes&hgta_track=knownGene&hgta_table=0&hgta_regionType=genome&position=chrX%3A15%2C560%2C138-15%2C602%2C945&hgta_outputType=primaryTable&hgta_outFileName=)
