@@ -15,7 +15,7 @@ The complete pipeline was built in Snakemake in order to provide reproducibility
 
 ### Required Input
 _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Guidelines_
-1. hg38 fasta reference
+1. **hg38 fasta reference**
 1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
     - Tab separated
     - It is assumed that the pool names will be contained within  
@@ -88,17 +88,26 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
     - No header
     - Assumed that the file name contains the pool name somewhere within it
 
-1. You will also need the pipeline and additional files in this github repository. It can be cloned with 
+1. **Github Repository**
+    - You will also need the pipeline and additional files in this github repository. It can be cloned with:
     ```bash
     git clone https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC.git
     ```
 
-1. Lastly you will need the singularity bucket (has all softwares needed for the pipeline installed for consistency across different systems). Unfortunately, singularity buckets are too large to keep on github so you will have to download it from ____________ with 
-```
-```
+1. **Singularity Bucket**
+    - You will also need the singularity bucket (has all softwares needed for the pipeline installed for consistency across different systems). Unfortunately, singularity buckets are too large to keep on github so you will have to download it from ____________ with 
+    ```
+    Code to get singularity image
+    ```
+
+    - Most HPCs have singularity installed so you should be able to run singularity buckets without any issue. If you are unsure, try running `singularity --help`. If singularity is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution.
+
+1. **Install Snakemake**
+    - Lastly, you will need to install snakemake. This pipeline was built with v5.14.0 but should be compatible with most snakemake versions.
+    - Instructions for installing snakemake can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
 
 ### Running the Pipeline
-[Snakemake](https://snakemake.readthedocs.io/en/stable/) is a pipeline builder that has lots of functionality. All of the steps for running the softwares used for demultiplexing and doublet detection for this pipeline have been built into the snakemake infrastructure. Once all the softwares have run, the pipeline will also run steps to merge the results together, assign final droplet types and provide QC figures for selecting final thresholding. 
+Phew, ok, now that you have prepared all of the inputs, downloaded all the materials and installed the software, you are ready to run the pipeline. All of the steps for running the softwares used for demultiplexing and doublet detection for this pipeline have been built into the [snakemake](https://snakemake.readthedocs.io/en/stable/) infrastructure. Once all the softwares have run, the pipeline will also run steps to merge the results together, assign final droplet types and provide QC figures for selecting final thresholding. 
 
 Ideally you would just run the pipeline and it would output all of those results. However, there are two softwares that require user input in order to ensure that the thresholds are adequate. If the thresholds are not well chosen by the software, you will have to rerun those steps before moving on. This has been built into the pipeline by ensuring that it will not move forward with merging results from multiple softwares until you have confirmed that the outputs look sufficient. We will provide examples of pools that are adequate to move forward as well as examples of pools that need further testing and thresholding before moving forward in the instructions below.
 
@@ -112,8 +121,85 @@ Ideally you would just run the pipeline and it would output all of those results
       - Parameters that usually do not need to be edited for each of the softwares
     - Within each of these categories, we also have separated the arguments for each software into separate sections for clarity
 
-1. After you have provided the correct file locations
+1. After you have provided the correct file locations, you are ready to run the pipeline
+1. Since all of the steps are being run in the singularity bucket, we need to make sure that it can find all the files that it needs to run each command. By default, singularity will mount the current working directory and all downstream directories. Therefore, if there are any files (ie bam files or pipeline files) that are not below your current directory, you have to give singularity a parent directory to look in. By default, I always mount my parent directory so I won't have any issues. This can be done with the following command:
+    ```
+    export SINGULARITY_BINDPATH="/path/to/directory,/another/path/to/directory:/mnt"
+    ```
 
+1. Before running snakemake, let's define some variables that will make it easier to run and cleaner.
+    - Let's define a variable, `$SNAKEFILE` which is the location of the snakefile which is in the cloned github repository:
+    ```
+    SNAKEFILE=/path/to/WG1-pipeline-QC/Snakefile
+    ```
+    - Let's also define a variable for the location of the edited configuration yaml:
+    ```
+    CONFIG=/path/to/edited/sceQTL-Gen_Demultiplex.yaml
+    ```
+    - Finally, let's define a location that we would like to keep the cluster log outputs
+    ```
+    LOG=/path/to/cluster/log/outputs
+    ```
 
-    - Note that some of the softwares use very large amounts of memory and can take a long time to run. By using `--restart-times`, you can decide how many times snakemake will automatically restart the same job and it will use more memory with each rerun. So if the original job uses 20Gb of memory and 1 thread, the first time, it will try to use 20Gb, if it fails, it will automatically rerun with 40Gb, then 60Gb and so on.
+1. Finally, we can run snakemake. First let's do a "dry run".  This will allow snakemake to check all our files and tell us which jobs it will run:
+    ```
+    snakemake \                                                       ## Run snakemake
+      --snakefile $SNAKEFILE \                                        ## Tell snakemake which snakefile to use (defined above)
+      --configfile $CONFIG \                                          ## Tell snakemake which configuration yaml file to use (defined above)
+      --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
+      --reason                                                        ## Tell me why you want to run the each job
+    ```
+    - Here is an example dryrun output for one pool:
+    ![image](https://user-images.githubusercontent.com/44268007/88874676-c7426f00-d25e-11ea-95d0-fde7bc26f866.png)
+      - Note that the jobs: "all", "make_DoubletDetection_selection_df" and "make_scrublet_selection_df" will only run one count regardless of the number of Pools that you have but all other jobs will run the count number of pools that are being demultiplexed (ie if 4 pools are being demultiplexed, then the count should be 4)
+
+1. We can also create a directed acyclic graph (dag) showing each of the jobs that will be run and their dependency on one another:
+    ```
+    snakemake \                                                       ## Run snakemake
+        --snakefile $SNAKEFILE \                                      ## Tell snakemake which snakefile to use
+        --configfile $CONFIG \                                        ## use the configuration yaml file that you edited
+        --dag | \                                                     ## Make a directed acyclic graph
+        dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
+            > dag.svg                                                 ## Write out to a file name dag.svg
+    ```
+    - Here's an example of a dag for the above dry run
+    ![image](https://user-images.githubusercontent.com/44268007/88876302-2190ff00-d262-11ea-9a79-61448064b101.png)
+    - The name of the pool we are using in this example is "OneK1K_scRNA_Sample1"
+    - As you can see, the jobs for each of the softwares are independent of one another but dependent on jobs
+
+1. Next we can actually submit the pipeline so that each of the jobs are run. I don't recommend running this pipeline locally because because it will require many parallel jobs, some of which could use upwards of 250GB of memory. Therefore, you can ask snakemake to run each independent job as a separate cluster submission with the following code (or some variation of it depending on your system):  
+    ```
+    nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
+      snakemake \                                                     ## the snakemake command
+        --snakefile $SNAKEFILE \                                      ## tell snakemake what snakefile to use
+        --configfile $CONFIG \                                        ## tell snakemake where the configuration yaml is (defined above)
+        --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
+        --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
+        --use-singularity \                                           ## Tell snakemake that you will be using a singularity bucket
+        --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
+        --keep-going \                                                ## If one job fails, keep running independent jobs
+        --cluster \                                                   ## Tell snakemake to run these on the cluster
+            "qsub -S /bin/bash \                                      ## The cluster command will depend on your system. Our HPC is sge
+            -q short.q \                                              ## The name of the queue you want to use. Some of the jobs can take quite some time so you may have to use a longer queue accordingly
+            -r yes \                                                  ## Indicates that the job can be rerun
+            -pe smp {threads} \                                       ## The number of threads the job will use. This is pulled directly from the snakemake file for each independent job but is defined by the user in the configuration yaml file for each job
+            -l tmp_requested={resources.disk_per_thread_gb}G \        ## The amount of disk space that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
+            -l mem_requested={resources.mem_per_thread_gb}G \         ## The amount of memory that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
+            -e $LOG \                                                 ## The log directory that the cluster errors should be written to
+            -o $LOG \                                                 ## The log directory that the cluster output should be written to
+            -j y \                                                    ## I like to have the error and output files combined into a single file so I don't have extra
+            -V" \                                                     ## Pass everything defined in the current environment to the job
+    > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &                      ## Since I don't want to watch all the output from snakemake appear on my screen for ages, have it write out to a file and tell it to run in the background
+    ```
+    - A couple of additional notes about the above command:
+      - The pipeline has been setup to use more memory which is increased linearly with each rerun. This has been done so that the user does not have to manually increase and manually rerun when a job fails. Therefore, if the user has indicated that 20GB should be used with 1 thread, that amount will be used for the first run and if it fails, 40GB with 1 thread would be used, then 60GB.
+      - You can also use `--resources` as another parameter to constrain the maximum amount of resources that will be used so it won't try to use more than a total amount of memory across all the jobs. The addition of this parameter would look something like this:
+      ```
+      --resources mem_mb=500000                                       ## If you have 10 jobs that are trying to use 100GB each, only 5 of them will be run at a time
+      ```
+      - There are many additional parameters that can be use by snakemake which can be found on their [website](https://snakemake.readthedocs.io/en/stable/executing/cli.html)
+      - Souporcell and popscle can take up to a day or so to run. Popscle-pileup (the step before using demuxlet) also uses a huge amount of resources and will fail if it doesn't have enough memory. However remember that if you use the `--restart-times` option, this will enable it to restart automatically with more memory.
+
+1. Once those jobs have finished running
+
 
