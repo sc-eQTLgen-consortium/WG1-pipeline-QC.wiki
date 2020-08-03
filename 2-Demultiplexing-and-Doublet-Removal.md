@@ -349,4 +349,4 @@ Ideally you would just run the pipeline and it would output all of those results
       - `seurat_object_all_pools_all_barcodes_final_assignments.rds` has all the droplets from all pools and includes just the final droplet types and cell assignments as they are in the `Final_Assignments_demultiplexing_doublets.txt` from the `CombinedResults` directory in each pool
       -  `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` only contains singlets as identified in the `Final_Assignments_demultiplexing_doublets.txt` has that information in the metadata slot of the seurat object.
 
-    - A number of QC figures of the singlet droplets have also been produced. These can be used to discuss possible QC thresholds with the WG1 and before final QC filtering. Let's move to 
+    - A number of QC figures of the singlet droplets have also been produced. These can be used to discuss possible QC thresholds with the WG1 and before final QC filtering. Let's move to the [QC Filtering Page](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering) to discuss the figures produced and next next steps for additional QC filtering.
