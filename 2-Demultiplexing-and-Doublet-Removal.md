@@ -344,11 +344,9 @@ Ideally you would just run the pipeline and it would output all of those results
 
 
 
-    - As you can see, in the QC_figures directory, a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
+    - As you can see, in the `QC_figures` directory, a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
        - `seurat_object_all_pools_all_barcodes_all_metadata.rds` has all the droplets from all pools and includes all the metadata including all the results from `CombinedDropletAssignments_w_genotypeIDs.tsv` from the `CombinedResults` directory in each pool
       - `seurat_object_all_pools_all_barcodes_final_assignments.rds` has all the droplets from all pools and includes just the final droplet types and cell assignments as they are in the `Final_Assignments_demultiplexing_doublets.txt` from the `CombinedResults` directory in each pool
       -  `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` only contains singlets as identified in the `Final_Assignments_demultiplexing_doublets.txt` has that information in the metadata slot of the seurat object.
 
-
-data a number of QC figures have been generated from the singlets identified across all pools in the analysis. These can be used for discussion with the consortium 
-
+    - A number of QC figures of the singlet droplets have also been produced. These can be used to discuss possible QC thresholds with the WG1 and before final QC filtering. Let's move to 
