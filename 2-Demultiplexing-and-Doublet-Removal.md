@@ -9,11 +9,12 @@ and three transcriptome-based doublet detection softwares:
 - [scds](https://github.com/kostkalab/scds)
 - [scrublet](https://github.com/AllonKleinLab/scrublet)
 
-The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) buckets to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input in the provided text files for each pool they are demultiplexing. Below are the intructions for running the demultiplexing and doublet detection software.
+The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) buckets to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input in the provided text files for each pool they are demultiplexing. Below are the instructions for running the demultiplexing and doublet detection software.
 
 # Required Input
 _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Guidelines_
 1. **hg38 fasta reference**
+    - An hg38 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
 1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
     - An example is provided in this github repository labled `SampleSheet_example.txt`
     - Tab separated
@@ -62,14 +63,14 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
      parent_data_directory
      ├──Pool1
      │  ├──bam_file.bam
-     │  ├──counts_matrix_dir
+     │  ├──filtered_counts_matrix_dir
      │      ├──barcodes.tsv                     # or barcodes.tsv.gz
      │      ├──genes.tsv                        # or features.tsv.gz
      │      └──matrix.mtx                       # or matrix.mtx.gz
      │  └──...
      ├──Pool2
      │  ├──bam_file.bam
-     │  ├──counts_matrix_dir
+     │  ├──filtered_counts_matrix_dir
      │      ├──barcodes.tsv                     # or barcodes.tsv.gz
      │      ├──genes.tsv                        # or features.tsv.gz
      │      └──matrix.mtx                       # or matrix.mtx.gz
