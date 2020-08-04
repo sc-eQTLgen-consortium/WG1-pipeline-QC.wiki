@@ -29,7 +29,7 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
     | Pooln  | 16            |
 
 1. **Reference genotypes vcf**
-    - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation/_edit#filtering-for-demultiplexing-and-doublet-removal) tab.
+    - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal) tab.
     
 1. **Bam of output aligned reads from cells**
 1. **10x output directory or directory containing the following**
