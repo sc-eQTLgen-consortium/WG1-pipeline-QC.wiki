@@ -60,7 +60,7 @@ Once appropriate QC thresholds have been identified after discussions with WG1 o
 
 Since there are a few possible possibilities for setting thresholds that will depend on each dataset, we will provide pseudo-code for multiple possibilities. Please choose the scenario that best fits your data:
 ## Filter All Pools Together
-If the characteristics of all the pools are pretty similar, it may be deemed appropriate through discussions with WG1 to filter all pools on a common threshold. If this is the case, either an absolute threshold may be chosen or a certain MAD from the median may be chosen. We will provides some pseudo-code below for each case. If your pools are significantly different on these QC metrics, it may be desirable to filter each pool with a different threshold and you can move to the [Filter Each Pool Separately]() section.
+If the characteristics of all the pools are pretty similar, it may be deemed appropriate through discussions with WG1 to filter all pools on a common threshold. If this is the case, either an absolute threshold may be chosen or a certain MAD from the median may be chosen. We will provides some pseudo-code below for each case. If your pools are significantly different on these QC metrics, it may be desirable to filter each pool with a different threshold and you can move to the [Filter Each Pool Separately](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#filter-each-pool-separately) section.
 ### Absolute Threshold
 
 ### MAD Threshold
