@@ -30,27 +30,7 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
 
 1. **Reference genotypes vcf**
     - Imputed and prepared per consortium guidelines on the last tab: [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation)
-    - Filtered for SNPs overlapping exons with MAF >= 0.05 
-    - Some example code of how this can be done is shown below
-        - A bed file containing exons can be obtained from UCSC or another resource. Instructions for getting the bed from UCSC are in the [Additional Resources](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#exon-locations-bed) tab
-
-    ```bash
-    ##### Filter the Imputed SNP Genotype by Minor Allele Frequency (MAF) #####
-    bcftools filter \
-        --include 'MAF>=0.05' \               ## Filter by SNPs that have MAF >= 0.05
-        -O v \                                ## Output a vcf
-        --output MAF0.05.vcf input.vcf.gz     ## Output a file named "MAF0.05.vcf" and use "input.vcf.gz" as the input file
-
-    ##### Filter the vcf by SNPs overlapping Exons #####
-    vcftools \
-         --vcf MAF0.05.vcf \                  ## Use the vcf filtered in the last step as the input for exon 
-         --max-alleles 2 \                    ## Use just locations that have 2 alleles
-         --remove-indels \                    ## Keep just SNPs, no indels
-         --bed exons_locations.bed \          ## bed file with exon locations 
-         --recode \                           ## Write out a new file that has been filtered with the indicated parameters
-         --recode-INFO-all \                  ## Keep all of the INFO fields from the original vcf
-         --out MAF0.05.ExonFiltered.vcf       ## Output filename
-    ```
+    
 1. **Bam of output aligned reads from cells**
 1. **10x output directory or directory containing the following**
     - matrix.mtx (or matrix.mtx.gz)
