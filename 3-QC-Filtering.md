@@ -31,7 +31,7 @@ Then there are a number of scatter plots that compare the QC metrics to one anot
   - The number of features per cell vs the percent of mitochondrial content per cell
     | Colored by Pool:    | With Median and MADs: |
     |:--------------------|:-------------|
-    |![](https://user-images.githubusercontent.com/44268007/89236579-240fa200-d630-11ea-978b-9509915793d3.png)| ![](https://user-images.githubusercontent.com/44268007/89237825-5ec70980-d633-11ea-8691-5ba546c98ce4.png)|
+    |![](https://user-images.githubusercontent.com/44268007/89249983-c80a4500-d652-11ea-85ce-d66df6e1cb94.png)| ![](https://user-images.githubusercontent.com/44268007/89237825-5ec70980-d633-11ea-8691-5ba546c98ce4.png)|
       
 
   - Two plots that compare the UMIs per cell (x-axis) vs the number of features per cell (y-axis)
