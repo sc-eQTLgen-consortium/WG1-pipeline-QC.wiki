@@ -7,32 +7,23 @@ In the last step, you identified droplets that contained a single cell and assig
    1. Number features
 
 You will see three violin plots for each of these QC metrics. These have the pools on the x-axis and the QC metric on the y-axis. One of the plots are just the violin plots:
-    <p align="left">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89234171-85347700-d62a-11ea-9d56-f1335eb4d126.png">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89234276-cd539980-d62a-11ea-9a36-192b64131a7f.png">
-    </p>
-    <p align="left">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89235309-199fd900-d62d-11ea-9b45-bb43692d7227.png">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89235400-3dfbb580-d62d-11ea-9207-f283fa0415b3.png">
-    </p>
+
+  | ![](https://user-images.githubusercontent.com/44268007/89234171-85347700-d62a-11ea-9d56-f1335eb4d126.png)| ![](https://user-images.githubusercontent.com/44268007/89234276-cd539980-d62a-11ea-9a36-192b64131a7f.png) |
+  |:--------------------|:-------------|
+  | ![](https://user-images.githubusercontent.com/44268007/89235309-199fd900-d62d-11ea-9b45-bb43692d7227.png) | ![](https://user-images.githubusercontent.com/44268007/89235400-3dfbb580-d62d-11ea-9207-f283fa0415b3.png)
 
 
 One of the plots will have the lines indicating the median and different median absolute deviations (MADs) from the median for all the pools together:
-    <p align="left">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89236470-ca0edc80-d62f-11ea-9e1a-684e14139783.png">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89236475-ce3afa00-d62f-11ea-8a9b-ff5ed7b327e3.png">
-    </p>
-    <p align="left">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89236397-9a5fd480-d62f-11ea-9a35-2a37c779dfaf.png">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89236362-81572380-d62f-11ea-82cc-a24959fddbf2.png">
-    </p>
+  | ![](https://user-images.githubusercontent.com/44268007/89236470-ca0edc80-d62f-11ea-9e1a-684e14139783.png)| ![](https://user-images.githubusercontent.com/44268007/89236475-ce3afa00-d62f-11ea-8a9b-ff5ed7b327e3.png) |
+  |:--------------------|:-------------|
+  | ![](https://user-images.githubusercontent.com/44268007/89236397-9a5fd480-d62f-11ea-9a35-2a37c779dfaf.png) | ![](https://user-images.githubusercontent.com/44268007/89236362-81572380-d62f-11ea-82cc-a24959fddbf2.png)
 
 
 One of the plots will have the lines indicating the median and different median absolute deviations (MADs) from the median for each pool separately:
-    <p align="left">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89235743-f32e6d80-d62d-11ea-9c27-b95a8667080f.png">
-      <img width="600" height="400" src="https://user-images.githubusercontent.com/44268007/89235781-03464d00-d62e-11ea-806b-3fe43fa673ab.png">
-    </p>    
+  | ![](https://user-images.githubusercontent.com/44268007/89235743-f32e6d80-d62d-11ea-9c27-b95a8667080f.png)| ![](https://user-images.githubusercontent.com/44268007/89235781-03464d00-d62e-11ea-806b-3fe43fa673ab.png) |
+  |:--------------------|:-------------|
+  | ![](https://user-images.githubusercontent.com/44268007/89243036-182cdb80-d642-11ea-9099-59c514085b8b.png) | ![](https://user-images.githubusercontent.com/44268007/89243057-25e26100-d642-11ea-9f7e-9b27020ea184.png)
+
 
 
 
