@@ -1,6 +1,6 @@
 # QC Figures
 
-In the last step ([Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal)), you identified droplets that contained a single cell and assigned them to the correct individual. Next, we will use typical scRNA-seq QC metrics to assess the quality of those singlets and remove cells that don't pass those QC thresholds. The QC metrics that the pipeline provides figures for by default are:
+In the last step ([Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal)), you identified droplets that contained a single cell and assigned them to the correct individual. Next, we will use typical scRNA-seq QC metrics to assess the quality of those singlets and remove cells that don't pass those QC thresholds. For clarity, in the ([Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal) example we used just one pool. To look at the QC metrics figures, we will be using the results from two pools so we can easily see a comparison between the two pools. The QC metrics that the pipeline provides figures for by default are:
    1. Mitochondrial percent
    1. Ribosomal percent
    1. Number UMIs
@@ -50,7 +50,10 @@ Then there are a number of scatter plots that compare the QC metrics to one anot
 
 
 
-These figures can be used for discussion with the other members of WG1 of the sceQTL-Gen Consortium and should help identify relevant QC thresholds for this dataset. If you require additional QC figures, you can generate them using the 
+These figures can be used for discussion with the other members of WG1 of the sceQTL-Gen Consortium and should help identify relevant QC thresholds for this dataset. If you require additional QC figures, you can generate them using one of the seurat objects in the output directory:
+  - `seurat_object_all_pools_all_barcodes_all_metadata.rds` to look at all the droplets from all pools and the assignments from each software
+  - `seurat_object_all_pools_all_barcodes_final_assignments.rds` to look at the droplets from all pools and the final assignment using the intersectional method
+  - `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` to look at the singlets as defined by the intersectional method
 
 # Filtering Based on QC Metrics
 The next step after QC will be to do cell type prediction. That step will use a seurat object as input for that step, so we will provide filtering examples with seurat objects to prepare for cell type prediction.
