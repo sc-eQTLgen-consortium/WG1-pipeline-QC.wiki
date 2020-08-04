@@ -62,11 +62,46 @@ Since there are a few possible possibilities for setting thresholds that will de
 ## Filter All Pools Together
 If the characteristics of all the pools are pretty similar, it may be deemed appropriate through discussions with WG1 to filter all pools on a common threshold. If this is the case, either an absolute threshold may be chosen or a certain MAD from the median may be chosen. We will provides some pseudo-code below for each case. If your pools are significantly different on these QC metrics, it may be desirable to filter each pool with a different threshold and you can move to the [Filter Each Pool Separately](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#filter-each-pool-separately) section.
 ### Absolute Threshold
+If you would like to filter your all your pools with absolute thresholds (ie a specific numbers) for each of the QC metrics
+
+```
+### Read in the seurat object
+seurat <- readRDS("")
+
+### Check the size of the seurat object
+print(seurat)
+
+### Filter based on your absolute thresholds
+## Substitute the values for nFeature_RNA (number of genes), nCount_RNA (number of UMI) and percent.mt as you need
+seurat <- subset(seurat, subset = nFeature_RNA > 200 & nFeature_RNA < 2500 & percent.mt < 12 & nCount_RNA > 250)
+
+### Check the size of the seurat object after filtering to ensure that cells have been removed
+print(seurat)
+
+### Save the Seurat Object
+saveRDS("/path/to/out/dir/seurat_QCfiltered.rds")
+```
+
 
 ### MAD Threshold
 
 ## Filter Each Pool Separately
 ### Absolute Threshold
+```
+### Read in the seurat object
+seurat <- readRDS("")
 
+### Switch the identity of the seurat object to the pools
+Idents(seurat) <- "Pool"
+
+### Create a list to store seurat objects of each individual pool
+seurat_list <- list()
+
+### Separate the one Seurat object into separate objects for each pool
+for (pool in unique(seurat@meta.data$Pool)){
+    seurat_list[[pool]] <- subset(seurat, idents = pool)
+}
+
+```
 ### MAD Threshold
    
