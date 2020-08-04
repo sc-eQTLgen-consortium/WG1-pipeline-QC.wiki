@@ -365,10 +365,18 @@ Ideally you would just run the pipeline and it would output all of those results
     - This file will be used to substitute the souporcell cluster IDs with the individual IDs
 
 
+1. Next, let's see how many cells were assigned to each individual and how many were classified as "doublets" or "unassigned". You will find a barplot of this data in the `CombinedResults` folder in each Pool directory labeled `DropletType_Assignment_BarPlot.png`. These are the final assignments for each droplet after intersecting the results from each of the softwares.
+
+    <p align="left">
+      <img width="700" height="700" src="https://user-images.githubusercontent.com/44268007/89270364-652ca400-d67a-11ea-91e0-ef8bfff7b8a6.png">
+    </p>
+
+    - As you can see, for this intersectional method, we identified ~4,000 doublets and ~1,000 singlets per individual. This is a bit higher than anticipated but we wanted to be more conservative with singlet selection for this consortium to remove noise for cell classification (working group 2) and eQTL detection (working group 3). 
+    - If you find that the results in this figure are unanticipated (ie you have far more or far fewer singlets or doublets than expected), that would be a really good indication that either there is something strange about this dataset or one or more of the softwares need to be rerun with different parameters. You can reach out to us by opening an issue if you find that this is the case and we can troubleshoot with you.
 
 1. Now let's check the contents of the `QC_figures` directory. As you can see, there are a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
        - `seurat_object_all_pools_all_barcodes_all_metadata.rds` has all the droplets from all pools and includes all the metadata including all the results from `CombinedDropletAssignments_w_genotypeIDs.tsv` from the `CombinedResults` directory in each pool
       - `seurat_object_all_pools_all_barcodes_final_assignments.rds` has all the droplets from all pools and includes just the final droplet types and cell assignments as they are in the `Final_Assignments_demultiplexing_doublets.txt` from the `CombinedResults` directory in each pool
-      -  `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` only contains singlets as identified in the `Final_Assignments_demultiplexing_doublets.txt` has that information in the metadata slot of the seurat object.
+      -  `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` only contains singlets as identified in the `Final_Assignments_demultiplexing_doublets.txt` file and has that information in the metadata slot of the seurat object as well as mitochondrial and ribosomal percent.
 
     - A number of QC figures of the singlet droplets have also been produced. These can be used to discuss possible QC thresholds with the WG1 and before final QC filtering. Let's move to the [QC Filtering Page](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering) to discuss the figures produced and next next steps for additional QC filtering.
