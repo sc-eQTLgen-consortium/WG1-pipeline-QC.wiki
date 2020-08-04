@@ -1,12 +1,22 @@
 <img src="https://user-images.githubusercontent.com/44268007/89252548-35b96f80-d659-11ea-97e9-4b4176df5f08.png"/>
 
-### [**Home**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki)
+### [Home](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki)
 
 ### [**1 - SNP Genotype Imputation**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation)
+  - [**SNP Genotype Preprocessing**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#snp-genotype-preprocessing)
+  - [**Imputing on Michigan Imputation Server**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#imputing-on-michigan-imputation-server)
+  - [**Quality Control Post Imputation**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#quality-control-post-imputation)
+  - [**Filtering for Demultiplexing and Doublet Removal**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal)
 
 ### [**2 - Demultiplexing and Doublet Removal**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal)
+  - [**Background and Introduction**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#background-and-introduction)
+  - [**Required Input**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input)
+  - [**Running the Pipeline**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#running-the-pipeline)
+  - [**Common Errors and How to Fix Them**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#common-errors-and-how-to-fix-them)
 
 ### [**3 - QC Filtering**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering)
+  - [**QC Figures**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#qc-figures)
+  - [**Filtering Based on QC Metrics**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#filtering-based-on-qc-metrics)
 
 ### [**4 - Data Preparation for sceQTL Gen WG2**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/4-Data-Preparation-for-sceQTL-Gen-WG2)
 
