@@ -56,6 +56,12 @@ These figures can be used for discussion with the other members of WG1 of the sc
   - `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` to look at the singlets as defined by the intersectional method
 
 # Filtering Based on QC Metrics
-After appropriate QC thresholds have been identified, we will need to filter the The next step after QC will be to do cell type prediction. That step will use a seurat object as input for that step, so we will provide filtering examples with seurat objects to prepare for cell type prediction.
+Once appropriate QC thresholds have been identified after discussions with WG1 of the consortium, the cells that fall outside of those thresholds need to be removed. We will use seurat functions for this step since the final object that WG2 will use for cell prediction is a seurat object.
+
+Since there are a few possible possibilities for setting thresholds that will depend on each dataset, we will provide pseudo-code for multiple possibilities. Please choose the scenario that best fits your data:
+## Filter All Pools Together
+
+
+## Filter Each Pool Separately
 
    
