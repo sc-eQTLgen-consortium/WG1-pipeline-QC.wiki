@@ -1,5 +1,5 @@
 # Background and Introduction
-In order to enable consistency for QC of the datasets used for the sceQTL-Gen Consortium, demultiplexing and doublet detection has been built into a snakemake pipeline leveraging [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) environments to maintain consistency across different compute structures. We identified five softwares to use for the sceQTL-Gen Consortium by testing the combination of 10 demultiplexing and doublet detection softwares with multiple intersectional methods (manuscript in process). The five softwares include two SNP-based demultiplexing and doublet detection softwares:
+In order to enable consistency for QC of the datasets used for the sceQTL-Gen Consortium, demultiplexing and doublet detection has been built into a snakemake pipeline leveraging [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) environments to maintain consistency across different compute structures. We identified five softwares to use for the sceQTL-Gen Consortium by testing the combination of 10 demultiplexing and doublet detection softwares with multiple intersectional methods (manuscript in process). The five softwares that will be used for demultiplexing and doublet detection in this consortium include two SNP-based demultiplexing and doublet detection softwares:
 
 - [popscle-demuxlet](https://github.com/statgen/popscle/wiki)
 - [souporcell](https://github.com/wheaton5/souporcell)
@@ -9,24 +9,24 @@ and three transcriptome-based doublet detection softwares:
 - [scds](https://github.com/kostkalab/scds)
 - [scrublet](https://github.com/AllonKleinLab/scrublet)
 
-The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) buckets to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input in the provided text files for each pool they are demultiplexing. Below are the instructions for running the demultiplexing and doublet detection software.
+The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with a [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input in the provided text files for each pool they are demultiplexing. Below are the instructions for running the demultiplexing and doublet detection software.
 
 # Required Input
 _Please note that all data must be aligned to hg38_
 1. **hg38 fasta reference**
     - An hg38 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
 1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
-    - An example is provided in this github repository labeled `SampleSheet_example.txt`
     - Tab separated
     - It is assumed that the pool names will be contained within  
     - *Note that the file must have a header*
  
-    | Pool   | N Individuals |
-    |--------|:-------------:|
-    | Pool1  | 8             |
-    | Pool2  | 5             |
-    | ...    | ...           |
-    | Pooln  | 16            |
+      | Pool   | N Individuals |
+      |--------|:-------------:|
+      | Pool1  | 8             |
+      | Pool2  | 5             |
+      | ...    | ...           |
+      | Pooln  | 16            |
+    - An example sample data table is provided in this github repository labeled `SampleSheet_example.txt`. We will use this same sample table for the example below.
 
 1. **Reference genotypes vcf**
     - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file (MAF0.05.ExonFiltered.vcf) are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal) tab.
@@ -64,7 +64,7 @@ _Please note that all data must be aligned to hg38_
 
 1. **Directory containing files with individuals in each pool**
     - Directory should contain a file for each pool that has the ID of each individual that matches the ID used in the reference genotypes vcf
-    - The individuals should be separated by a new line
+    - Each individual should be separated by a new line
     - No header
     - Assumed that the file name contains the pool name somewhere within it
 
@@ -74,13 +74,13 @@ _Please note that all data must be aligned to hg38_
     git clone https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC.git
     ```
 
-1. **Singularity Bucket**
+1. **Singularity Image**
     - You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Unfortunately, [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images are too large to keep on github so you will have to download it from Singularity Hub with 
     ```
     singularity pull shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
     ```
 
-    - Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) buckets without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution.
+    - Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution.
 
 1. **Install Snakemake**
     - Lastly, you will need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
@@ -90,18 +90,18 @@ _Please note that all data must be aligned to hg38_
 
 
 # Running the Pipeline
-Phew, ok, now that you have prepared all of the inputs, downloaded all the materials and installed the software, you are ready to run the pipeline. All of the steps for running the softwares used for demultiplexing and doublet detection for this pipeline have been built into a [snakemake](https://snakemake.readthedocs.io/en/stable/) infrastructure using softwares installed in a [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) bucket. Once all the softwares have run, the pipeline will also run steps to merge the results together, assign final droplet types and provide QC figures for selecting final thresholding. 
+Phew, ok, now that you have prepared all of the inputs, downloaded all the materials and installed the software, you are ready to run the pipeline. All of the steps for running the softwares used for demultiplexing and doublet detection for this pipeline have been built into a [snakemake](https://snakemake.readthedocs.io/en/stable/) infrastructure using softwares installed in a [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image. Once all the softwares have run, the pipeline will also run steps to merge the results together, assign final droplet types and provide QC figures for selecting final thresholding. 
 
 Ideally you would just run the pipeline and it would output all of those results. However, there are two softwares that require user input in order to ensure that the thresholds are adequate. If the thresholds are not well chosen by the software, you will have to rerun those steps before moving on. This has been built into the pipeline by ensuring that it will not move forward with merging results from multiple softwares until you have confirmed that the outputs look sufficient. We will provide examples of pools that are adequate to move forward as well as examples of pools that need further testing and thresholding before moving forward in the instructions below.
 
 1. The first step is to copy the sceQTL-Gen-Demultiplex.yaml from the github directory to a working directory.
     - [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) uses the contents of this file for running all the steps of the pipeline
 1. Then you will need to edit the contents of this file to reflect the file locations on your system
-    - This file has all the possible parameters that you could change for the pipeline. However, most of the parameters shouldn't require editing so we have organized them into 4 main categories:
-      - File locations on your system that require your input
-      - Parameters that more often need to be edited but are not required to be changed
-      - Parameters that will need to be changed if manual rerun of the two softwares that require user monitoring is needed
-      - Parameters that usually do not need to be edited for each of the softwares
+    - This file has all the parameters that you can change for the pipeline. However, most of the parameters shouldn't require editing so we have organized them into 4 main categories:
+      - File locations on your system that require your input (Requires user input)
+      - Parameters that more often need to be edited but are not required to be changed (Mostly includes the number of threads and amount of memory to use)
+      - Parameters that will need to be changed if manual rerun of the two softwares that require user monitoring is needed (This will be addressed below after identifying what results would require manual reruns of specific pools)
+      - Parameters that usually do not need to be edited for each of the softwares (default parameters of each of the softwares - these will only need to be changed if the defaults are returning unanticipated results)
     - Within each of these categories, we also have separated the arguments for each software into separate sections for clarity
 
 1. After you have provided the correct file locations, you are ready to run the pipeline
@@ -109,15 +109,15 @@ Ideally you would just run the pipeline and it would output all of those results
     ```
     export SINGULARITY_BINDPATH="/path/to/directory,/another/path/to/directory:/mnt"
     ```
-
+    - If you would like, you can add this line to your .bashrc file in your home directory so that the SINGULARITY_BINDPATH is mounted every time you log in to the HPC.
 1. Before running [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html), let's define some variables that will make it easier to run and cleaner.
-    - Let's define a variable, `$SNAKEFILE` which is the location of the snakefile which is in the cloned github repository:
+    - Let's define a variable, `$SCEQTL_PIPELINE_SNAKEFILE` which is the location of the snakefile which is in the cloned github repository:
     ```
-    SNAKEFILE=/path/to/WG1-pipeline-QC/Snakefile
+    SCEQTL_PIPELINE_SNAKEFILE=/path/to/WG1-pipeline-QC/Snakefile
     ```
     - Let's also define a variable for the location of the edited configuration yaml:
     ```
-    CONFIG=/path/to/edited/sceQTL-Gen_Demultiplex.yaml
+    SCEQTL_PIPELINE_CONFIG=/path/to/edited/sceQTL-Gen_Demultiplex.yaml
     ```
     - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory
     ```
@@ -128,7 +128,7 @@ Ideally you would just run the pipeline and it would output all of those results
 1. Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). First let's do a "dry run".  This will allow [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to check all our files and tell us which jobs it will run:
     ```
     snakemake \                                                       ## Run snakemake
-      --snakefile $SNAKEFILE \                                        ## Tell snakemake which snakefile to use (defined above)
+      --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                        ## Tell snakemake which snakefile to use (defined above)
       --configfile $CONFIG \                                          ## Tell snakemake which configuration yaml file to use (defined above)
       --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
       --reason                                                        ## Tell me why you want to run the each job
@@ -136,12 +136,13 @@ Ideally you would just run the pipeline and it would output all of those results
     - Here is an example dryrun output for one pool:
     ![image](https://user-images.githubusercontent.com/44268007/88874676-c7426f00-d25e-11ea-95d0-fde7bc26f866.png)
       - Note that the jobs: "all", "make_DoubletDetection_selection_df" and "make_scrublet_selection_df" will only run one count regardless of the number of Pools that you have but all other jobs will run the count number of pools that are being demultiplexed (ie if 4 pools are being demultiplexed, then the count should be 4)
+      - For this example, we are using the example Sample Table (#2 of [Required Input](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input)) in this github repository: `SampleSheet_example.txt`, which only contains one pool of 12 individuals
 
 1. We can also create a directed acyclic graph (dag) showing each of the jobs that will be run and their dependency on one another:
     ```
     snakemake \                                                       ## Run snakemake
-        --snakefile $SNAKEFILE \                                      ## Tell snakemake which snakefile to use
-        --configfile $CONFIG \                                        ## use the configuration yaml file that you edited
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## Tell snakemake which snakefile to use
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## use the configuration yaml file that you edited
         --dag | \                                                     ## Make a directed acyclic graph
         dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
             > dag.svg                                                 ## Write out to a file name dag.svg
@@ -155,11 +156,11 @@ Ideally you would just run the pipeline and it would output all of those results
     ```
     nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
       snakemake \                                                     ## the snakemake command
-        --snakefile $SNAKEFILE \                                      ## tell snakemake what snakefile to use
-        --configfile $CONFIG \                                        ## tell snakemake where the configuration yaml is (defined above)
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## tell snakemake what snakefile to use
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## tell snakemake where the configuration yaml is (defined above)
         --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
         --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
-        --use-singularity \                                           ## Tell snakemake that you will be using a singularity bucket
+        --use-singularity \                                           ## Tell snakemake that you will be using a singularity image
         --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
         --keep-going \                                                ## If one job fails, keep running independent jobs
         --cluster \                                                   ## Tell snakemake to run these on the cluster
@@ -182,7 +183,7 @@ Ideally you would just run the pipeline and it would output all of those results
       --resources mem_mb=500000                                       ## If you have 10 jobs that are trying to use 100GB each, only 5 of them will be run at a time
       ```
       - There are many additional parameters that can be used by [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) which can be found on their [website](https://snakemake.readthedocs.io/en/stable/executing/cli.html)
-      - Souporcell and popscle can take up to a day or so to run. Popscle-pileup (the step before using demuxlet) also uses a huge amount of resources and will fail if it doesn't have enough memory. However remember that if you use the `--restart-times` option, this will enable it to restart automatically with more memory.
+      - Souporcell and popscle can take up to a day or so to run. Popscle-pileup (the step before using demuxlet) also uses a huge amount of resources and will fail if it doesn't have enough memory. However, remember that if you use the `--restart-times` option, this will enable it to restart automatically with more memory.
 
 1. Once those jobs have finished running you should have a data structure similar to this:
     - There should be one manual_selections folder and one folder for each of the pools with subdirectories for each of the softwares.
@@ -192,8 +193,8 @@ Ideally you would just run the pipeline and it would output all of those results
 1. Now we can run the next steps of the pipeline: DoubletDetection and Scrublet. These two softwares requires that the user look at the output and decide if the thresholding is reasonable. Scrublet is sensitive to which percentile of variable genes are used for simulating and identifying doublets so, by default, we run scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Let's take a look at the jobs that will be run with a "dry run" using the same code as before:
     ```
     snakemake \                                                       ## Run snakemake
-      --snakefile $SNAKEFILE \                                        ## Tell snakemake which snakefile to use (defined above)
-      --configfile $CONFIG \                                          ## Tell snakemake which configuration yaml file to use (defined above)
+      --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                        ## Tell snakemake which snakefile to use (defined above)
+      --configfile $SCEQTL_PIPELINE_CONFIG \                          ## Tell snakemake which configuration yaml file to use (defined above)
       --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
       --reason                                                        ## Tell me why you want to run the each job
     ```
@@ -204,8 +205,8 @@ Ideally you would just run the pipeline and it would output all of those results
 1. Let's take a look at the dag using the same code as before:
     ```
     snakemake \                                                       ## Run snakemake
-        --snakefile $SNAKEFILE \                                      ## Tell snakemake which snakefile to use
-        --configfile $CONFIG \                                        ## use the configuration yaml file that you edited
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## Tell snakemake which snakefile to use
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## use the configuration yaml file that you edited
         --dag | \                                                     ## Make a directed acyclic graph
         dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
             > dag.svg                                                 ## Write out to a file name dag.svg
@@ -218,11 +219,11 @@ Ideally you would just run the pipeline and it would output all of those results
     ```
     nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
       snakemake \                                                     ## the snakemake command
-        --snakefile $SNAKEFILE \                                      ## tell snakemake what snakefile to use
-        --configfile $CONFIG \                                        ## tell snakemake where the configuration yaml is (defined above)
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## tell snakemake what snakefile to use
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## tell snakemake where the configuration yaml is (defined above)
         --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
         --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
-        --use-singularity \                                           ## Tell snakemake that you will be using a singularity bucket
+        --use-singularity \                                           ## Tell snakemake that you will be using a singularity image
         --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
         --keep-going \                                                ## If one job fails, keep running independent jobs
         --cluster \                                                   ## Tell snakemake to run these on the cluster
@@ -242,26 +243,49 @@ Ideally you would just run the pipeline and it would output all of those results
 1. These jobs should not take as many resources or as long as the previous jobs so they should be done in a matter of hours. When they have completed, the data structure in your output directory should be similar to the following example with just one pool. The new directories and files are highlighted in red:
     ![image](https://user-images.githubusercontent.com/44268007/88886063-de8e5600-d278-11ea-853b-a41a2579630d.png)
 
-1. Now comes the manual part of the pipeline. Let's start with the doublet detection output. Take a look at the "convergence_test.pdf" in the DoubletDetection folder in each Pool directory. Ideally, the doublet number predicted should converge toward a common number similar to the figure below:
+1. Now comes the manual part of the pipeline. Let's start with the DoubletDetection output. Take a look at the "convergence_test.pdf" in the DoubletDetection folder in each Pool directory. Ideally, the doublet number predicted should converge toward a common number with each iteration similar to the figure below:
 
     ![image](https://user-images.githubusercontent.com/44268007/88886500-c539d980-d279-11ea-82e9-d6bb63ad856f.png)
     
     - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. Type "PASS" next to the pools that passed and "FAIL" next to the pools that failed the manual inspection. The pipeline will not proceed until all samples are indicated as "PASS"
-    - In the event that this figure does not appear to reach convergence, you will have to manually rerun DoubletDetection by changing "run_DoubletDetection_manual" to True in the "DoubletDetection_manual" section of the configuration and altering the other parameters in this section. Please note that you have to indicate the pools that need to be rerun in this section as well. Then you would run the job with the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) commands as before. Be aware that the files in the DoubletDetection directly will be overwritten by running this manual step.
+    - In the event that this figure does not appear to reach convergence, you will have to manually rerun DoubletDetection by changing "run_DoubletDetection_manual" to `True` in the "DoubletDetection_manual" section of the configuration file and altering the other parameters in this section. 
+      - I have not seen a pool where DoubletDetection does not reach convergence. However, if your pool doesn't reach convergence, please try the following:
+        - The first thing to try is to increase the number of iterations used by DoubletDetection to identify a doublet (`n_iterations` in the configuration yaml file) - try 100 and see if that helps DoubletDetection achieve convergence
+        - The next thing that I would try is to change the `phenograph` parameter to `True`, the `standard_scaling` to `False`, `p_thresh` to `1e-7` and `voter_thresh` to `0.8` in the configuration yaml file
+          - Note that this will cause DoubletDetection to run for much more time and use much more memory so you may have to change the memory and thread options accordingly
+      - Please note that you have to indicate the pools that need to be rerun in this section as well - a list of pools that need to be rerun should be designated in the `DoubletDetection_manual_pools` parameter of the configuration yaml file. 
+      - After you have changed the parameters for a manual rerun, you can run the job with the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) commands as before. Be aware that the files in the DoubletDetection directory will be overwritten by running this manual step.
 
-1. Next let's check the scrublet results to see if the thresholding was well chosen. Take a look at the "doublet_score_histogram.png" in each of the scrublet directories in each of the pool directories. You want to see that the threshold that was automatically selected nicely separates a bimodal distribution like below:
+1. Next let's check the scrublet results to see if the thresholding was automatically well chosen. Remember that we ran scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Take a look at the "doublet_score_histogram.png" in each of the scrublet directories in each of the pool directories. You want to see that the threshold that was automatically selected nicely separates a bimodal distribution of simulated doublets like below:
 
     ![image](https://user-images.githubusercontent.com/44268007/88887847-5f028600-d27c-11ea-8552-723bdf7ae187.png)
     - In order to identify which scrublet results should be used for downstream analyses, you need to decide which percentile variable gene threshold resulted in the  best simulated doublet bimodal distribution with an effectively set threshold. Enter that number (ie 90) into the second column of the tab separated file in `outdir/manual_selections/scrublet/scrublet_percentile_manual_selection.tsv` next to that pool. If you are not happy with any of the scrublet results, leave the second column of that row empty and use the manual rerun function. The pipeline will not proceed until all pools have a value in the second column.
-    - Occasionally, scrublet does not choose an appropriate threshold so it will have to be set manually. Here is an example figure from that situation:
+    - Occasionally, scrublet does not choose an appropriate threshold so it will have to be set manually. Here is an example figure from that situation for "Pool7":
       ![image](https://user-images.githubusercontent.com/44268007/88889203-ed780700-d27e-11ea-9104-60d7015f2510.png)
-    - In this situation, you would want to find the percentile level that results in the best bimodal distribution of the simulated doublets and then rerun with different parameters by setting "run_scrublet_manual" to True in the "scrublet_manual" section and putting that pool name in the list of pools to rerun in the "scrublet_manual_threshold_pools" parameter and directly selecting the threshold location in the "scrublet_manual_threshold_thresholds". Then you would run the job with the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) commands as before. Be aware that if you use one of the variable gene percentiles originally used, the contents of that directory will be overwritten by this manual step.
+    - In this situation, you would want to find the percentile level that results in the best bimodal distribution of the simulated doublets and then rerun with different parameters by setting "run_scrublet_manual" to `True` in the configuration yaml file and putting changing the other parameters in the `scrublet_manual` section of the configuration yaml. For this example, the best bimodal distribution of simulated doublets was for 95 percent variable genes:
+      ![image](https://user-images.githubusercontent.com/44268007/89266083-9f934280-d674-11ea-9180-21a7020e2b77.png)
+    - As you can see, the distribution is still very similar to the previous figure, but the separation between the two distributions is a bit clearer. However, the threshold selected by scrublet still doesn't seem quite right and should probably be closer to ~0.21
+    - Therefore, to set a better threshold to select doublets for this pool, you would change the following parameters in the `scrublet_manual` section of the configuration yaml file:
+      ```
+      run_scrublet_manual: True
+      scrublet_manual_threshold_pools: [Pool7]
+      scrublet_manual_threshold_percentiles: [95]
+      scrublet_manual_threshold_thresholds: [0.21]
+      ```
+    - If you had two pools that you wanted to rerun, say Pool7 and Pool13 but you wanted to use 95 percent variable genes and 0.21 for Pool7 but 85 percent variable genes and 0.25 for Pool13, your parameters would look like this:
+      ```
+      run_scrublet_manual: True
+      scrublet_manual_threshold_pools: [Pool7,Pool13]
+      scrublet_manual_threshold_percentiles: [95,85]
+      scrublet_manual_threshold_thresholds: [0.21,0.25]
+      ```
+      - Then you would run the job with the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) commands as before. Be aware that if you use one of the variable gene percentiles originally used (80, 85, 90 or 95), the contents of that directory will be overwritten by this manual step.
 
-1. Ok, done with the hard part. Now that you have decided whether DoubletDetection and scrublet effectively identified doublets for each of your pools, make sure that you have all the rows of the second column in the manual_selections files filled in with appropriate values. Now the pipeline will proceed with the final steps of merging the results, identifying final cell types and producing QC figures. Let's make sure that is what will be run by doing a dry run:
+1. Ok, done with the hard part. Now that you have decided that DoubletDetection and scrublet effectively identified doublets for each of your pools, make sure that you have all the rows of the second column in the manual_selections files filled in with appropriate values. Now the pipeline will proceed with the final steps of merging the results, identifying final cell types and producing QC figures. Let's make sure that is what will be run by doing a dry run:
     ```
     snakemake \                                                       ## Run snakemake
-      --snakefile $SNAKEFILE \                                        ## Tell snakemake which snakefile to use (defined above)
-      --configfile $CONFIG \                                          ## Tell snakemake which configuration yaml file to use (defined above)
+      --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                        ## Tell snakemake which snakefile to use (defined above)
+      --configfile $SCEQTL_PIPELINE_CONFIG \                          ## Tell snakemake which configuration yaml file to use (defined above)
       --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
       --reason                                                        ## Tell me why you want to run the each job
     ```
@@ -271,8 +295,8 @@ Ideally you would just run the pipeline and it would output all of those results
 1. Let's take a look at the dag for this last [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) run using the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) command:
     ```
     snakemake \                                                       ## Run snakemake
-        --snakefile $SNAKEFILE \                                      ## Tell snakemake which snakefile to use
-        --configfile $CONFIG \                                        ## use the configuration yaml file that you edited
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## Tell snakemake which snakefile to use
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## use the configuration yaml file that you edited
         --dag | \                                                     ## Make a directed acyclic graph
         dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
             > dag.svg                                                 ## Write out to a file name dag.svg
@@ -286,11 +310,11 @@ Ideally you would just run the pipeline and it would output all of those results
     ```
     nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
       snakemake \                                                     ## the snakemake command
-        --snakefile $SNAKEFILE \                                      ## tell snakemake what snakefile to use
-        --configfile $CONFIG \                                        ## tell snakemake where the configuration yaml is (defined above)
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## tell snakemake what snakefile to use
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## tell snakemake where the configuration yaml is (defined above)
         --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
         --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
-        --use-singularity \                                           ## Tell snakemake that you will be using a singularity bucket
+        --use-singularity \                                           ## Tell snakemake that you will be using a singularity image
         --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
         --keep-going \                                                ## If one job fails, keep running independent jobs
         --cluster \                                                   ## Tell snakemake to run these on the cluster
@@ -321,11 +345,28 @@ Ideally you would just run the pipeline and it would output all of those results
 
     ![image](https://user-images.githubusercontent.com/44268007/88897912-32a23600-d28b-11ea-8e2b-9d377d726909.png)
     - As you can see, each individual (x-axis) is highly correlated with one souporcell cluster (y-axis). Double check that this is true for all of your pools as well.
-    - The final key used for assigning individuals to clusters is also in this directory: `Genotype_ID_key.txt`
+    - The final key used for assigning individuals to clusters is also in this directory: `Genotype_ID_key.txt`. Here are the contents of this file for this pool:
+
+      | Genotype_ID |	Cluster_ID	| Correlation |
+      |-------------|:---------------:|:-----------:|
+      | 682_683	| 7	| 0.9163030121224692 |
+      | 683_684	| 4	| 0.9265455147316569 |
+      | 684_685 |	9	| 0.9107843275967489 |
+      | 685_686	| 11	| 0.9284317392716154 |
+      | 686_687	| 1	| 0.9219102164266239 |
+      | 687_688	| 2	| 0.9246182763295034 |
+      | 688_689	| 10	| 0.9348958226290542 |
+      | 689_690	| 5	| 0.939624737838483 |
+      | 690_691	| 0	| 0.9340365996245479 |
+      | 691_692	| 8	| 0.9330716692194011 |
+      | 692_693	| 3	| 0.9293909880756412 |
+      | 693_694	| 6	| 0.9145568800079141 |
+
+    - This file will be used to substitute the souporcell cluster IDs with the individual IDs
 
 
 
-    - As you can see, in the `QC_figures` directory, a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
+1. Now let's check the contents of the `QC_figures` directory. As you can see, there are a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
        - `seurat_object_all_pools_all_barcodes_all_metadata.rds` has all the droplets from all pools and includes all the metadata including all the results from `CombinedDropletAssignments_w_genotypeIDs.tsv` from the `CombinedResults` directory in each pool
       - `seurat_object_all_pools_all_barcodes_final_assignments.rds` has all the droplets from all pools and includes just the final droplet types and cell assignments as they are in the `Final_Assignments_demultiplexing_doublets.txt` from the `CombinedResults` directory in each pool
       -  `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` only contains singlets as identified in the `Final_Assignments_demultiplexing_doublets.txt` has that information in the metadata slot of the seurat object.
