@@ -29,7 +29,7 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
     | Pooln  | 16            |
 
 1. **Reference genotypes vcf**
-    - Imputed and prepared per consortium guidelines
+    - Imputed and prepared per consortium guidelines on the last tab: [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation)
     - Filtered for SNPs overlapping exons with MAF >= 0.05 
     - Some example code of how this can be done is shown below
         - A bed file containing exons can be obtained from UCSC or another resource. Instructions for getting the bed from UCSC are in the [Additional Resources](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#exon-locations-bed) tab
