@@ -12,7 +12,7 @@ and three transcriptome-based doublet detection softwares:
 The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) buckets to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input in the provided text files for each pool they are demultiplexing. Below are the instructions for running the demultiplexing and doublet detection software.
 
 # Required Input
-_Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Guidelines_
+_Please note that all data must be aligned to hg38_
 1. **hg38 fasta reference**
     - An hg38 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
 1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
@@ -29,10 +29,10 @@ _Please note that all data must be aligned to hg38 per sceQTL-Gen Consortium Gui
     | Pooln  | 16            |
 
 1. **Reference genotypes vcf**
-    - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal) tab.
+    - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file (MAF0.05.ExonFiltered.vcf) are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal) tab.
     
-1. **Bam of output aligned reads from cells**
-1. **10x output directory or directory containing the following**
+1. **10x output directory**
+    - Bam of aligned reads from single cells
     - matrix.mtx (or matrix.mtx.gz)
     - genes.tsv (or features.tsv.gz)
     - barcodes.tsv (or barcodes.tsv.gz)
@@ -307,7 +307,7 @@ Ideally you would just run the pipeline and it would output all of those results
     > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &                      ## Since I don't want to watch all the output from snakemake appear on my screen for ages, have it write out to a file and tell it to run in the background
     ```
 
-    - The QC figures use [Seurat](https://satijalab.org/seurat/) to merge and process the data so the amount of memory that will be needed for this step will be dependent on the number of pools you use but like all other steps, this will rerun if it fails with more memory, linear to the number of rerun attempts. The f
+    - The QC figures use [Seurat](https://satijalab.org/seurat/) to merge and process the data from each pool so the amount of memory that will be needed for this step will be dependent on the number of pools in your dataset. Like all other steps, depending on the number indicated for `--restart-times`, this step will rerun with more memory if it fails.
 
 1. Following completion of these last steps, your final directory structure should be similar to the following with the new directories and file highlighted in red:
     <p align="left">
