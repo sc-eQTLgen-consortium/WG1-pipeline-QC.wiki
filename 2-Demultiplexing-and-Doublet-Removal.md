@@ -372,7 +372,13 @@ Ideally you would just run the pipeline and it would output all of those results
     </p>
 
     - As you can see, for this intersectional method, we identified ~4,000 doublets and ~1,000 singlets per individual. This is a bit higher than anticipated but we wanted to be more conservative with singlet selection for this consortium to remove noise for cell classification (working group 2) and eQTL detection (working group 3). 
-    - If you find that the results in this figure are unanticipated (ie you have far more or far fewer singlets or doublets than expected), that would be a really good indication that either there is something strange about this dataset or one or more of the softwares need to be rerun with different parameters. You can reach out to us by opening an issue if you find that this is the case and we can troubleshoot with you.
+    - Please be aware that if you have individuals in a pool that were not genotyped, they will be called doublets. So in pools where not all individuals were genotyped you will see far more doublets than anticipated for that number of droplets. Here is an example where 15 individuals were pooled together but, due to various reasons, the genotype data was only available for 11 of those individuals, resulting in almost half the droplets being called "doublets":
+      <p align="left">
+        <img width="700" height="700" src="https://user-images.githubusercontent.com/44268007/89273623-f3a32480-d67e-11ea-902b-678c62086ac6.png">
+      </p>
+    - Once you calculate that you expect ~3,200 doublets for this run and ~1,000 cells per individual with 4 individuals who were not genotyped, we expect ~7,200 droplets to be classified as doublets.
+
+    - If you find that the results in this figure are unanticipated (ie you have far more or far fewer singlets or doublets than expected), that would be a really good indication that either there is something strange about this pool (ie most droplets didn't contain cells) or one or more of the softwares need to be rerun with different parameters. You can reach out to us by opening an issue if you find that this is the case and we can troubleshoot with you.
 
 1. Now let's check the contents of the `QC_figures` directory. As you can see, there are a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
     - `seurat_object_all_pools_all_barcodes_all_metadata.rds` has all the droplets from all pools and includes all the metadata including all the results from `CombinedDropletAssignments_w_genotypeIDs.tsv` from the `CombinedResults` directory in each pool
