@@ -11,6 +11,8 @@ and three transcriptome-based doublet detection softwares:
 
 The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with a [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input in the provided text files for each pool they are demultiplexing. Below are the instructions for running the demultiplexing and doublet detection software.
 
+If you run into any errors, please first check the [Common Errors and How to Fix Them](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#common-errors-and-how-to-fix-them) section.
+
 
 # Required Input
 _Please note that all data must be aligned to hg38_
@@ -394,3 +396,18 @@ Ideally you would just run the pipeline and it would output all of those results
 A number of QC figures of the singlet droplets have also been produced. These can be used to discuss possible QC thresholds with the WG1 and before final QC filtering. Let's move to the [QC Filtering Page](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering) to discuss the figures produced and next next steps for additional QC filtering.
 
 # Common Errors and How to Fix Them
+1. I am getting an error that says that the file doesn't exist but when I type `ll /path/to/file`, it is there.
+
+    This error will occur if the directory or parent directory to the file has not been exported to the $SINGULARITY_BINDPATH. Please check that you have indeed exported a parent directory to the file to the $SINGULARITY_BINDPATH
+
+1. Snakemake is telling me that my directory cannot be locked:
+    ```bash
+    Building DAG of jobs...
+    Error: Directory cannot be locked. Please make sure that no other Snakemake process is trying to create the same files in the following directory:
+    /path/to/directory
+    If you are sure that no other instances of snakemake are running on this directory, the remaining lock was likely caused by a kill signal or a power loss. It can be removed with the --unlock argument.
+    ```
+    This error will occur for one of two reasons:
+    - If you still have jobs running. Snakemake won't allow you to start more than one instance at a time. This is to ensure that it doesn't start the same job more than once since it depends on the file outputs to identify what has been run. 
+    - One of the jobs failed without providing an exit code for snakemake. If you check your jobs that are running on the cluster and see that there are no snakemake jobs, you can unlock the directory by running the same command with `--unlock`. This will unlock the directory and then you can run the snakemake command.
+      - On our HPC, this happens for popscle-pileup and results in a core dump file. If you find the same on your system, you may need to increase the memory allotment in the configuration yaml
