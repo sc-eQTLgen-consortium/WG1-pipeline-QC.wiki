@@ -102,6 +102,7 @@ Phew, ok, now that you have prepared all of the inputs, downloaded all the mater
 
 Ideally you would just run the pipeline and it would output all of those results. However, there are two softwares that require user input in order to ensure that the thresholds are adequate. If the thresholds are not well chosen by the software, you will have to rerun those steps before moving on. This has been built into the pipeline by ensuring that it will not move forward with merging results from multiple softwares until you have confirmed that the outputs look sufficient. We will provide examples of pools that are adequate to move forward as well as examples of pools that need further testing and thresholding before moving forward in the instructions below.
 
+## Preparing to Run the Pipeline
 1. The first step is to copy the sceQTL-Gen-Demultiplex.yaml from the github directory to a working directory.
     - [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) uses the contents of this file for running all the steps of the pipeline
 1. Then you will need to edit the contents of this file to reflect the file locations on your system
@@ -113,11 +114,13 @@ Ideally you would just run the pipeline and it would output all of those results
     - Within each of these categories, we also have separated the arguments for each software into separate sections for clarity
 
 1. After you have provided the correct file locations, you are ready to run the pipeline
+
 1. Since all of the steps are being run in the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image, we need to make sure that it can find all the files that it needs to run each command. By default, [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) will mount the current working directory and all downstream directories. Therefore, if there are any files (ie bam files or pipeline files) that are not below your current directory, you have to give [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) a parent directory to look in. By default, I always mount my parent directory so I won't have any issues. This can be done with the following command:
     ```bash
     export SINGULARITY_BINDPATH="/path/to/directory,/another/path/to/directory:/mnt"
     ```
-    - If you would like, you can add this line to your .bashrc file in your home directory so that the SINGULARITY_BINDPATH is mounted every time you log in to the HPC.
+    - You may want to add this line to your .bashrc file in your home directory so that the SINGULARITY_BINDPATH is mounted every time you log in to the HPC.
+
 1. Before running [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html), let's define some variables that will make it easier to run and cleaner.
     - Let's define a variable, `$SCEQTL_PIPELINE_SNAKEFILE` which is the location of the snakefile which is in the cloned github repository:
     ```bash
@@ -132,6 +135,9 @@ Ideally you would just run the pipeline and it would output all of those results
     LOG=/path/to/cluster/log/outputs
     mkdir -p $LOG
     ```
+
+
+## Phase 1
 
 1. Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). First let's do a "dry run".  This will allow [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to check all our files and tell us which jobs it will run:
     ```bash
@@ -198,6 +204,7 @@ Ideally you would just run the pipeline and it would output all of those results
 
     ![image](https://user-images.githubusercontent.com/44268007/88882473-33c66980-d271-11ea-9e92-c7bf07df9638.png)
 
+## Phase 2
 1. Now we can run the next steps of the pipeline: DoubletDetection and Scrublet. These two softwares requires that the user look at the output and decide if the thresholding is reasonable. Scrublet is sensitive to which percentile of variable genes are used for simulating and identifying doublets so, by default, we run scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Let's take a look at the jobs that will be run with a "dry run" using the same code as before:
     ```bash
     snakemake \                                                       ## Run snakemake
@@ -251,6 +258,7 @@ Ideally you would just run the pipeline and it would output all of those results
 1. These jobs should not take as many resources or as long as the previous jobs so they should be done in a matter of hours. When they have completed, the data structure in your output directory should be similar to the following example with just one pool. The new directories and files are highlighted in red:
     ![image](https://user-images.githubusercontent.com/44268007/88886063-de8e5600-d278-11ea-853b-a41a2579630d.png)
 
+## Manual Inspection of DoubletDetection and Scrublet Results
 1. Now comes the manual part of the pipeline. Let's start with the DoubletDetection output. Take a look at the "convergence_test.pdf" in the DoubletDetection folder in each Pool directory. Ideally, the doublet number predicted should converge toward a common number with each iteration similar to the figure below:
 
     ![image](https://user-images.githubusercontent.com/44268007/88886500-c539d980-d279-11ea-82e9-d6bb63ad856f.png)
@@ -280,7 +288,7 @@ Ideally you would just run the pipeline and it would output all of those results
       scrublet_manual_threshold_percentiles: [95]
       scrublet_manual_threshold_thresholds: [0.21]
       ```
-    - If you had two pools that you wanted to rerun, say Pool7 and Pool13 but you wanted to use 95 percent variable genes and 0.21 for Pool7 but 85 percent variable genes and 0.25 for Pool13, your parameters would look like this:
+    - If you had two pools that you wanted to rerun, say Pool7 and Pool13 but you wanted to use 95 percent variable genes and 0.21 doublet score for Pool7 but 85 percent variable genes and 0.25 doublet score for Pool13, your parameters would look like this:
       ```bash
       run_scrublet_manual: True
       scrublet_manual_threshold_pools: [Pool7,Pool13]
@@ -289,6 +297,7 @@ Ideally you would just run the pipeline and it would output all of those results
       ```
       - Then you would run the job with the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) commands as before. Be aware that if you use one of the variable gene percentiles originally used (80, 85, 90 or 95), the contents of that directory will be overwritten by this manual step.
 
+## Last run
 1. Ok, done with the hard part. Now that you have decided that DoubletDetection and scrublet effectively identified doublets for each of your pools, make sure that you have all the rows of the second column in the manual_selections files filled in with appropriate values. Now the pipeline will proceed with the final steps of merging the results, identifying final cell types and producing QC figures. Let's make sure that is what will be run by doing a dry run:
     ```bash
     snakemake \                                                       ## Run snakemake
@@ -349,6 +358,7 @@ Ideally you would just run the pipeline and it would output all of those results
       <img width="460" height="700" src="https://user-images.githubusercontent.com/44268007/88893998-5c0c9300-d286-11ea-98a3-d29e255e13db.png">
     </p>
 
+## Checking the Output
 1. Now you should check the assignments of individuals to the clusters identified by souporcell. Those results are located in each pool directory in the `souporcell/genotype_correlations/` directory. Take a look at the `pearson_correlation.png` which should have the pearson correlation between each cluster identified by souporcell and the individuals individuals that were in that pool. Your figure should look similar to:
 
     ![image](https://user-images.githubusercontent.com/44268007/88897912-32a23600-d28b-11ea-8e2b-9d377d726909.png)
@@ -379,20 +389,57 @@ Ideally you would just run the pipeline and it would output all of those results
       <img width="700" height="700" src="https://user-images.githubusercontent.com/44268007/89270364-652ca400-d67a-11ea-91e0-ef8bfff7b8a6.png">
     </p>
 
-    - As you can see, for this intersectional method, we identified ~4,000 doublets and ~1,000 singlets per individual. This is a bit higher than anticipated but we wanted to be more conservative with singlet selection for this consortium to remove noise for cell classification (working group 2) and eQTL detection (working group 3). 
-    - Please be aware that if you have individuals in a pool that were not genotyped, they will be called doublets. So in pools where not all individuals were genotyped you will see far more doublets than anticipated for that number of droplets. Here is an example where 15 individuals were pooled together but, due to various reasons, the genotype data was only available for 11 of those individuals, resulting in almost half the droplets being called "doublets":
+    - As you can see, for this intersectional method, we identified ~4,000 doublets and ~1,000 singlets per individual. The doublet rate is a bit higher than anticipated (20% instead of 16%) but we wanted to be more conservative with singlet selection for this consortium to remove noise for cell classification (working group 2) and eQTL detection (working group 3). 
+    - Please be aware that if you have individuals in a pool that were not genotyped, they will be called doublets. So in pools where not all individuals were genotyped you will see far more doublets than anticipated for the number of droplets that were captured. Here is an example where 15 individuals were pooled together but, due to various reasons, the genotype data was only available for 11 of those individuals, resulting in almost half the droplets being called "doublets":
       <p align="left">
         <img width="700" height="700" src="https://user-images.githubusercontent.com/44268007/89273623-f3a32480-d67e-11ea-902b-678c62086ac6.png">
       </p>
-    - Once you calculate that you expect ~3,200 doublets for this run and ~1,000 cells per individual with 4 individuals who were not genotyped, we expect ~7,200 droplets to be classified as doublets.
+    - Once you calculate that you expect ~3,200 doublets for this capture and ~1,000 cells per individual with 4 individuals who were not genotyped, we expect ~7,200 droplets to be classified as doublets.
 
-    - If you find that the results in this figure are unanticipated (ie you have far more or far fewer singlets or doublets than expected), that would be a really good indication that either there is something strange about this pool (ie most droplets didn't contain cells) or one or more of the softwares need to be rerun with different parameters. You can reach out to us by opening an issue if you find that this is the case and we can troubleshoot with you.
+    - If you find that the results in this figure are unanticipated (ie you have far more or far fewer singlets or doublets than expected), that would be a really good indication that either there is something strange about this pool (ie most droplets didn't contain cells) or that one or more of the softwares need to be rerun with different parameters. You can reach out to us by opening an issue if you find that this is the case and we can troubleshoot with you.
 
 1. Now let's check the contents of the `QC_figures` directory. As you can see, there are a number of files and figures have been generated. The single cell counts have been stored in a seurat object and saved at various stages of processing:
-    - `seurat_object_all_pools_all_barcodes_all_metadata.rds` has all the droplets from all pools and includes all the metadata including all the results from `CombinedDropletAssignments_w_genotypeIDs.tsv` from the `CombinedResults` directory in each pool
-    - `seurat_object_all_pools_all_barcodes_final_assignments.rds` has all the droplets from all pools and includes just the final droplet types and cell assignments as they are in the `Final_Assignments_demultiplexing_doublets.txt` from the `CombinedResults` directory in each pool
-    -  `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` only contains singlets as identified in the `Final_Assignments_demultiplexing_doublets.txt` file and has that information in the metadata slot of the seurat object as well as mitochondrial and ribosomal percent.
+    - `seurat_object_all_pools_all_barcodes_all_metadata.rds` has all the droplets from all pools and also has each of the software assignments in the meta.data slot. The meta.data slot of the seurat object has all the droplets as rows and the following columns:
+      - orig.ident: Name for the project. This will be "SeuratProject" by default
+      - nCount_RNA: nUMIs per cell
+      - nFeature_RNA: Number of genes per cell
+      - Barcode: Original barcode ID; Note that this will be different from the rownames as seurat automatically changes the barcode names when multiple pools are merged together so that there are no issues with replicate barcode names across pools
+      - demuxlet_nSNP: The number of SNPs used for each droplet to determine the cell assignment for demuxlet
+      - demuxlet_DropletType: The droplet type assignment from demuxlet (singlet, doublet, unassigned)
+      - demuxlet_Assignment: The droplet individual assignment (individual ID, doublet or unassigned)
+      - demuxlet_SingletLLK: The log likelihood for the best singlet assignment from demuxlet
+      - demuxlet_DoulbetLLK: The log likelihood for the best doublet assignment from demuxlet
+      - demuxlet_DiffLLK: The difference of the singlet and doublet log likelihoods demuxlet (this ratio is used to call whether a droplet is a singlet or a doublet)           
+      - souporcell_DropletType: The droplet type assignment from souporcell (singlet, doublet, unassigned)
+      - souporcell_Assignment: The droplet individual assignment from souporcell (individual ID, doublet or unassigned)
+      - souporcell_LogProbSinglet: The log probability of the best singlet assignment from souporcell
+      - souporcell_LogProbDoublet: The log probability that the droplet is a doublet from souporcell
+      - scrublet_DropletType: The droplet type assignment from scrublet (singlet, doublet, unassigned)
+      - scrublet_Scores: The scrublet doublet scores
+      - scds_score: The doublet score assigned by scds
+      - scds_DropletType: The droplet type assignment from scds  (singlet, doublet, unassigned)
+      - DoubletDetection_DropletType: The droplet type assignment from DoubletDetection (singlet, doublet, unassigned)
+      - Pool: Pool name that droplet was collected in
 
+    - `seurat_object_all_pools_all_barcodes_final_assignments.rds` has all the droplets from all pools and includes some metadata including the final droplet types and cell assignments from the intersectional method
+      - orig.ident: Name for the project. This will be "SeuratProject" by default
+      - nCount_RNA: nUMIs per cell
+      - nFeature_RNA: Number of genes per cell
+      - Barcode: Original barcode ID; Note that this will be different from the rownames as seurat automatically changes the barcode names when multiple pools are merged together so that there are no issues with replicate barcode names across pools
+      - Assignment: The droplet individual assignment from the intersectional method (individual ID, doublet or unassigned)
+      - DropletType: The droplet type assignment from the intersectional method (singlet, doublet or unassigned)
+      - Pool: Pool name that droplet was collected in
+
+    -  `seurat_object_all_pools_singlet_barcodes_final_assignments.rds` only contains singlets as identified with the intersectional method file and has the same metadata as the last object as well as mitochondrial and ribosomal percent
+       - orig.ident: Name for the project. This will be "SeuratProject" by default
+       - nCount_RNA: nUMIs per cell
+       - nFeature_RNA: Number of genes per cell
+       - Barcode: Original barcode ID; Note that this will be different from the rownames as seurat automatically changes the barcode names when multiple pools are merged together so that there are no issues with replicate barcode names across pools
+       - Assignment: The droplet individual assignment from the intersectional method (individual ID, doublet or unassigned)
+       - DropletType: The droplet type assignment from the intersectional method (singlet, doublet or unassigned)
+       - Pool: Pool name that droplet was collected in
+       - percent.mt: Percent of genes that are mitochondrial per droplet
+       - percent.rb: Percent of genes that are ribosomal per droplet
 A number of QC figures of the singlet droplets have also been produced. These can be used to discuss possible QC thresholds with the WG1 and before final QC filtering. Let's move to the [QC Filtering Page](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering) to discuss the figures produced and next next steps for additional QC filtering.
 
 # Common Errors and How to Fix Them
