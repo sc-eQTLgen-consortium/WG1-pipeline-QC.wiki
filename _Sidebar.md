@@ -18,7 +18,7 @@
 ### [**3 - QC Filtering**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering)
   - [**QC Figures**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#qc-figures)
   - [**Filtering Based on QC Metrics**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#filtering-based-on-qc-metrics)
+  - [**Final Seurat Object for WG2 Cell Prediction**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#final-seurat-object-for-wg2-cell-prediction)
 
-### [**4 - Data Preparation for sceQTL Gen WG2**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/4-Data-Preparation-for-sceQTL-Gen-WG2)
 
 ### [**Additional Resources**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources)
