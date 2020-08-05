@@ -64,7 +64,7 @@ If the characteristics of all the pools are pretty similar, it may be deemed app
 ### Absolute Threshold
 If you would like to filter your all your pools with absolute thresholds (ie a specific numbers) for each of the QC metrics
 
-```
+```R
 ### Read in the seurat object
 seurat <- readRDS("")
 
@@ -87,7 +87,7 @@ saveRDS("/path/to/out/dir/seurat_QCfiltered.rds")
 
 ## Filter Each Pool Separately
 ### Absolute Threshold
-```
+```R
 ### Read in the seurat object
 seurat <- readRDS("")
 
