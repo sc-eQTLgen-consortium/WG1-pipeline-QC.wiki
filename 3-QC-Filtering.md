@@ -60,36 +60,82 @@ Once appropriate QC thresholds have been identified after discussions with WG1 o
 
 Since there are a few possible possibilities for setting thresholds that will depend on each dataset, we will provide pseudo-code for multiple possibilities. Please choose the scenario that best fits your data:
 ## Filter All Pools Together
-If the characteristics of all the pools are pretty similar, it may be deemed appropriate through discussions with WG1 to filter all pools on a common threshold. If this is the case, either an absolute threshold may be chosen or a certain MAD from the median may be chosen. We will provides some pseudo-code below for each case. If your pools are significantly different on these QC metrics, it may be desirable to filter each pool with a different threshold and you can move to the [Filter Each Pool Separately](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#filter-each-pool-separately) section.
+If the characteristics of all the pools are pretty similar, it may be deemed appropriate through discussions with WG1 to filter all pools on a common threshold. If this is the case, either an absolute threshold may be chosen or a certain MAD from the median may be chosen. We will provide some pseudo-code below for each case. If your pools are significantly different on these QC metrics, it may be desirable to filter each pool with a different threshold and you can move to the [Filter Each Pool Separately](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#filter-each-pool-separately) section.
 ### Absolute Threshold
 If you would like to filter your all your pools with absolute thresholds (ie a specific numbers) for each of the QC metrics
 
 ```R
+### Load in required packages
+.libPaths("/usr/local/lib/R/site-library")  ## The location of R packages in the Singularity image - so R doesn't try to lead packages from outside the image
+library(Seurat)
+
 ### Read in the seurat object
-seurat <- readRDS("")
+seurat <- readRDS("seurat_object_all_pools_singlet_barcodes_final_assignments.rds")
 
 ### Check the size of the seurat object
 print(seurat)
 
 ### Filter based on your absolute thresholds
 ## Substitute the values for nFeature_RNA (number of genes), nCount_RNA (number of UMI) and percent.mt as you need
-seurat <- subset(seurat, subset = nFeature_RNA > 200 & nFeature_RNA < 2500 & percent.mt < 12 & nCount_RNA > 250)
+seurat_final <- subset(seurat, subset = nFeature_RNA > 200 & nFeature_RNA < 2500 & percent.mt < 12 & nCount_RNA > 250)
 
 ### Check the size of the seurat object after filtering to ensure that cells have been removed
-print(seurat)
+print(seurat_final)
 
 ### Save the Seurat Object
-saveRDS("/path/to/out/dir/seurat_QCfiltered.rds")
+saveRDS(seurat_final, "/path/to/out/dir/seurat_singlets_QCfiltered.rds")
 ```
 
 
 ### MAD Threshold
+```R
+### Load in required packages
+.libPaths("/usr/local/lib/R/site-library")  ## The location of R packages in the Singularity image - so R doesn't try to lead packages from outside the image
+library(Seurat)
+
+### Define a function to identify cells that are outliers based on certain MAD from the median
+mad_function <- function(seurat, column, number_mad){
+    mad <- mad(seurat@meta.data[,column])
+    low <- median(seurat@meta.data[,column]) - number_mad*mad
+    high <- median(seurat@meta.data[,column]) + number_mad*mad
+    print("The lower bound is:")
+    print(low)
+    print("The upper bound is:")
+    print(high)
+    seurat@meta.data[,paste0(column,"_mad")] <- ifelse((seurat@meta.data[,column] > low & seurat@meta.data[,column] < high),"NotOutlier", "Outlier")
+    return(seurat)
+}
+
+### Read in the seurat object
+seurat <- readRDS("seurat_object_all_pools_singlet_barcodes_final_assignments.rds")
+
+### Identify the cells that are outliers using MAD function
+seurat <- mad_function(seurat, "percent.mt",3)
+seurat <- mad_function(seurat, "nCount_RNA", 3)
+seurat <- mad_function(seurat, "nFeature_RNA", 3)
+
+##### Remove the outliers #####
+seurat_final <- subset(seurat, subset = percent.mt_mad == "NotOutlier") 
+seurat_final <- subset(seurat_final, subset = nCount_RNA_mad == "NotOutlier")
+seurat_final <- subset(seurat_final, subset = nFeature_RNA_mad == "NotOutlier")
+
+### Check the size of the seurat object after filtering to ensure that cells have been removed
+print(seurat_final)
+
+### Save the Seurat Object
+saveRDS(seurat_final, "/path/to/out/dir/seurat_singlets_QCfiltered.rds")
+```
+
 
 ## Filter Each Pool Separately
 ### Absolute Threshold
 ```R
+.libPaths("/usr/local/lib/R/site-library")  ## The location of R packages in the Singularity image - so R doesn't try to lead packages from outside the image
+### Load in required packages
+library(Seurat)
+
 ### Read in the seurat object
-seurat <- readRDS("")
+seurat <- readRDS("seurat_object_all_pools_singlet_barcodes_final_assignments.rds")
 
 ### Switch the identity of the seurat object to the pools
 Idents(seurat) <- "Pool"
@@ -97,11 +143,79 @@ Idents(seurat) <- "Pool"
 ### Create a list to store seurat objects of each individual pool
 seurat_list <- list()
 
-### Separate the one Seurat object into separate objects for each pool
+### Separate the one Seurat object into separate objects for each pool that are stored in a list
 for (pool in unique(seurat@meta.data$Pool)){
     seurat_list[[pool]] <- subset(seurat, idents = pool)
 }
 
+### Then you can filter each pool based on the filtering thresholds selected
+seurat_list[["Pool1"]] <- subset(seurat_list[["Pool1"]], subset = nFeature_RNA > 200 & nFeature_RNA < 2500 & percent.mt < 12 & nCount_RNA > 250)
+seurat_list[["Pool2"]] <- subset(seurat_list[["Pool2"]], subset = nFeature_RNA > 500 & nFeature_RNA < 2500 & percent.mt < 15 & nCount_RNA > 300)
+## ... continue this until all pools have been filtered. You can also put all the thresholding values into a dataframe, lists, or vectors and write a for loop to do this for all the pools
+
+### Merge each of the seurat objects together again
+seurat_final <- merge(seurat_list[[1]], y = seurat_list[2:length(seurat_list)])
+
+### Check the size of the seurat object after filtering to ensure that cells have been removed
+print(seurat_final)
+
+### Save the Seurat Object
+saveRDS(seurat_final, "/path/to/out/dir/seurat_singlets_QCfiltered.rds")
 ```
 ### MAD Threshold
-   
+```R
+### Load in required packages
+.libPaths("/usr/local/lib/R/site-library")  ## The location of R packages in the Singularity image - so R doesn't try to lead packages from outside the image
+library(Seurat)
+
+### Define a function to identify cells that are outliers based on certain MAD from the median
+mad_function <- function(seurat, column, number_mad){
+    mad <- mad(seurat@meta.data[,column])
+    low <- median(seurat@meta.data[,column]) - number_mad*mad
+    high <- median(seurat@meta.data[,column]) + number_mad*mad
+    print("The lower bound is:")
+    print(low)
+    print("The upper bound is:")
+    print(high)
+    seurat@meta.data[,paste0(column,"_mad")] <- ifelse((seurat@meta.data[,column] > low & seurat@meta.data[,column] < high),"NotOutlier", "Outlier")
+    return(seurat)
+}
+
+### Read in the seurat object
+seurat <- readRDS("seurat_object_all_pools_singlet_barcodes_final_assignments.rds")
+
+
+### Switch the identity of the seurat object to the pools
+Idents(seurat) <- "Pool"
+
+### Create a list to store seurat objects of each individual pool
+seurat_list <- list()
+
+### Separate the one Seurat object into separate objects for each pool that are stored in a list
+for (pool in unique(seurat@meta.data$Pool)){
+    seurat_list[[pool]] <- subset(seurat, idents = pool)
+}
+
+### Then you can filter each pool based on the filtering thresholds selected
+seurat_list[["Pool1"]] <- subset(seurat_list[["Pool1"]], subset = nFeature_RNA > 200 & nFeature_RNA < 2500 & percent.mt < 12 & nCount_RNA > 250)
+seurat_list[["Pool2"]] <- subset(seurat_list[["Pool2"]], subset = nFeature_RNA > 500 & nFeature_RNA < 2500 & percent.mt < 15 & nCount_RNA > 300)
+## ... continue this until all pools have been filtered. You can also put all the thresholding values into a dataframe, lists, or vectors and write a for loop to do this for all the pools
+
+
+
+### Identify the cells that are outliers using MAD function for each seurat object in the 
+seurat <- mad_function(seurat, "percent.mt",3)
+seurat <- mad_function(seurat, "nCount_RNA", 3)
+seurat <- mad_function(seurat, "nFeature_RNA", 3)
+
+##### Remove the outliers #####
+seurat_final <- subset(seurat, subset = percent.mt_mad == "NotOutlier") 
+seurat_final <- subset(seurat_final, subset = nCount_RNA_mad == "NotOutlier")
+seurat_final <- subset(seurat_final, subset = nFeature_RNA_mad == "NotOutlier")
+
+### Check the size of the seurat object after filtering to ensure that cells have been removed
+print(seurat_final)
+
+### Save the Seurat Object
+saveRDS(seurat_final, "/path/to/out/dir/seurat_singlets_QCfiltered.rds")
+```
