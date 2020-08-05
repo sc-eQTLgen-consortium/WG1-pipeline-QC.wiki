@@ -110,14 +110,12 @@ mad_function <- function(seurat, column, number_mad){
 seurat <- readRDS("seurat_object_all_pools_singlet_barcodes_final_assignments.rds")
 
 ### Identify the cells that are outliers using MAD function
-seurat <- mad_function(seurat, "percent.mt",3)
-seurat <- mad_function(seurat, "nCount_RNA", 3)
-seurat <- mad_function(seurat, "nFeature_RNA", 3)
+seurat <- mad_function(seurat = seurat, column = "percent.mt", number_mad = 3)
+seurat <- mad_function(seurat = seurat, column = "nCount_RNA", number_mad = 3)
+seurat <- mad_function(seurat = seurat, column = "nFeature_RNA", number_mad = 3)
 
 ##### Remove the outliers #####
-seurat_final <- subset(seurat, subset = percent.mt_mad == "NotOutlier") 
-seurat_final <- subset(seurat_final, subset = nCount_RNA_mad == "NotOutlier")
-seurat_final <- subset(seurat_final, subset = nFeature_RNA_mad == "NotOutlier")
+seurat_final <- subset(seurat, subset = percent.mt_mad == "NotOutlier" & nCount_RNA_mad == "NotOutlier" & nFeature_RNA_mad == "NotOutlier") 
 
 ### Check the size of the seurat object after filtering to ensure that cells have been removed
 print(seurat_final)
@@ -162,6 +160,8 @@ print(seurat_final)
 ### Save the Seurat Object
 saveRDS(seurat_final, "/path/to/out/dir/seurat_singlets_QCfiltered.rds")
 ```
+
+
 ### MAD Threshold
 ```R
 ### Load in required packages
@@ -169,6 +169,7 @@ saveRDS(seurat_final, "/path/to/out/dir/seurat_singlets_QCfiltered.rds")
 library(Seurat)
 
 ### Define a function to identify cells that are outliers based on certain MAD from the median
+## This will return a seurat object that contains new columns that indicate whether each cell is an outlier for that QC metric
 mad_function <- function(seurat, column, number_mad){
     mad <- mad(seurat@meta.data[,column])
     low <- median(seurat@meta.data[,column]) - number_mad*mad
@@ -196,22 +197,20 @@ for (pool in unique(seurat@meta.data$Pool)){
     seurat_list[[pool]] <- subset(seurat, idents = pool)
 }
 
+### Calculate the MAD and cells to filter for each of the QC metrics of interest
+seurat_list[["Pool1"]] <- mad_function(seurat = seurat_list[["Pool1"]], column = "percent.mt", number_mad = 3)
+seurat_list[["Pool1"]] <- mad_function(seurat = seurat_list[["Pool1"]], column = "nCount_RNA", number_mad = 3)
+seurat_list[["Pool1"]] <- mad_function(seurat = seurat_list[["Pool1"]], column = "nFeature_RNA", number_mad = 3)
+
+seurat_list[["Pool1"]] <- mad_function(seurat = seurat_list[["Pool1"]], column = "percent.mt", number_mad = 2)
+seurat_list[["Pool1"]] <- mad_function(seurat = seurat_list[["Pool1"]], column = "nCount_RNA", number_mad = 2)
+seurat_list[["Pool1"]] <- mad_function(seurat = seurat_list[["Pool1"]], column = "nFeature_RNA", number_mad = 2)
+## ... continue this until all pools have calculated all the MAD outliers for each QC metric . You can also put all the MAD thresholds into a dataframe, lists, or vectors and write a for loop to do this for all the pools
+
 ### Then you can filter each pool based on the filtering thresholds selected
-seurat_list[["Pool1"]] <- subset(seurat_list[["Pool1"]], subset = nFeature_RNA > 200 & nFeature_RNA < 2500 & percent.mt < 12 & nCount_RNA > 250)
-seurat_list[["Pool2"]] <- subset(seurat_list[["Pool2"]], subset = nFeature_RNA > 500 & nFeature_RNA < 2500 & percent.mt < 15 & nCount_RNA > 300)
+seurat_list[["Pool1"]] <- subset(seurat_list[["Pool1"]], subset = seurat_final <- subset(seurat, subset = percent.mt_mad == "NotOutlier" & nCount_RNA_mad == "NotOutlier" & nFeature_RNA_mad == "NotOutlier")
+seurat_list[["Pool2"]] <- subset(seurat_list[["Pool2"]], subset = seurat_final <- subset(seurat, subset = percent.mt_mad == "NotOutlier" & nCount_RNA_mad == "NotOutlier" & nFeature_RNA_mad == "NotOutlier") 
 ## ... continue this until all pools have been filtered. You can also put all the thresholding values into a dataframe, lists, or vectors and write a for loop to do this for all the pools
-
-
-
-### Identify the cells that are outliers using MAD function for each seurat object in the 
-seurat <- mad_function(seurat, "percent.mt",3)
-seurat <- mad_function(seurat, "nCount_RNA", 3)
-seurat <- mad_function(seurat, "nFeature_RNA", 3)
-
-##### Remove the outliers #####
-seurat_final <- subset(seurat, subset = percent.mt_mad == "NotOutlier") 
-seurat_final <- subset(seurat_final, subset = nCount_RNA_mad == "NotOutlier")
-seurat_final <- subset(seurat_final, subset = nFeature_RNA_mad == "NotOutlier")
 
 ### Check the size of the seurat object after filtering to ensure that cells have been removed
 print(seurat_final)
@@ -222,3 +221,4 @@ saveRDS(seurat_final, "/path/to/out/dir/seurat_singlets_QCfiltered.rds")
 
 
 # Final Seurat Object for WG2 Cell Prediction
+The object that you saved from the [Filtering Based on QC Metrics](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering#filtering-based-on-qc-metrics) section is the final seurat object that can be passed to working group 2 for cell type prediction. This object now has just singlets as defined by our intersectional method and meta.data that can be used by working group 2 and working group 3. The cell metadata is stored in the seurat meta.data slot (`seurat@meta.data`) and the gene-level metadata (ENSG IDs and Gene IDs) is available from the features metadata slot in the "RNA" assay (`seurat[["RNA"]][[]]`).
