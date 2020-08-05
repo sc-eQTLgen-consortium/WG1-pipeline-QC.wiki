@@ -219,3 +219,6 @@ print(seurat_final)
 ### Save the Seurat Object
 saveRDS(seurat_final, "/path/to/out/dir/seurat_singlets_QCfiltered.rds")
 ```
+
+
+# Final Seurat Object for WG2 Cell Prediction
