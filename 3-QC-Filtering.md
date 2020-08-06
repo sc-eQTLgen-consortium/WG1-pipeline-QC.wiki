@@ -246,4 +246,4 @@ Congrats! The object you saved after [QC metric filtering](https://github.com/sc
   - percent.rb: Percent of genes that are ribosomal per droplet
   - If you calculated MADs for filtering, columns indicating whether they are an outlier ("Outlier") or not ("NotOutlier") will also be present in the meta.data. Note that all "Outliers" should have been removed so only cells labled as "NotOutlier" should be present. 
 
-Now you can move to cell type prediction as part of WG2.
+Now you can move to cell type prediction.
