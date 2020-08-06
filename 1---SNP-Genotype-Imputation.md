@@ -36,5 +36,6 @@ The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortiu
         --max-alleles 2 \                     ## Limit the SNPs to be biallelic
         --min-alleles 2 \                     ## Limit the SNPs to be biallelic
         -O v \                                ## Output a vcf
-        --output MAF0.05.vcf input.vcf.gz     ## Output a file named "MAF0.05.vcf" and use "input.vcf.gz" as the input file
+        --output MAF0.05_exons.vcf \          ## Output a file
+        input.vcf.gz                          ## Input file
     ```
