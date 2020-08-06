@@ -2,6 +2,15 @@
 - Include information on pre-filtering and QC
 - Include information on filtering post-filtering
 
+# Background and Introduction
+
+
+# Required Input
+
+
+# Required Software
+
+
 # SNP Genotype Preprocessing
 
 
