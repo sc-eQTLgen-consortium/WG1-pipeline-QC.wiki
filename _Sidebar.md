@@ -3,6 +3,9 @@
 ### [Home](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki)
 
 ### [**1 - SNP Genotype Imputation**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation)
+  - [**Background and Introduction](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#background-and-introduction)
+  - [**Required Input**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-input)
+  - [**Required Software**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-software)
   - [**SNP Genotype Preprocessing**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#snp-genotype-preprocessing)
   - [**Imputing on Michigan Imputation Server**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#imputing-on-michigan-imputation-server)
   - [**Quality Control Post Imputation**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#quality-control-post-imputation)
