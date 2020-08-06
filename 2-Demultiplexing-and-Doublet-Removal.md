@@ -263,7 +263,16 @@ Ideally you would just run the pipeline and it would output all of those results
 
     ![image](https://user-images.githubusercontent.com/44268007/88886500-c539d980-d279-11ea-82e9-d6bb63ad856f.png)
     
-    - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. Type "PASS" next to the pools that passed and "FAIL" next to the pools that failed the manual inspection. The pipeline will not proceed until all samples are indicated as "PASS"
+    - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. For this example, this is what our tsv looks like:
+      |Pool  |  DoubletDetection_PASS_FAIL |
+      |:-----|:----------------------------|
+      |OneK1K_scRNA_Sample1| |
+
+    - Type "PASS" next to the pools that passed and "FAIL" next to the pools that failed the manual inspection. The pipeline will not proceed until all samples are indicated as "PASS". Since DoubletDetection reached convergence above, we will type "PASS" into the second column of the table:
+      |Pool  |  DoubletDetection_PASS_FAIL |
+      |:-----|:----------------------------|
+      |OneK1K_scRNA_Sample1| PASS |
+
     - In the event that this figure does not appear to reach convergence, you will have to manually rerun DoubletDetection by changing "run_DoubletDetection_manual" to `True` in the "DoubletDetection_manual" section of the configuration file and altering the other parameters in this section. 
       - I have not seen a pool where DoubletDetection does not reach convergence. However, if your pool doesn't reach convergence, please try the following:
         - The first thing to try is to increase the number of iterations used by DoubletDetection to identify a doublet (`n_iterations` in the configuration yaml file) - try 100 and see if that helps DoubletDetection achieve convergence
@@ -275,7 +284,19 @@ Ideally you would just run the pipeline and it would output all of those results
 1. Next let's check the scrublet results to see if the thresholding was automatically well chosen. Remember that we ran scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Take a look at the "doublet_score_histogram.png" in each of the scrublet directories in each of the pool directories. You want to see that the threshold that was automatically selected nicely separates a bimodal distribution of simulated doublets like below:
 
     ![image](https://user-images.githubusercontent.com/44268007/88887847-5f028600-d27c-11ea-8552-723bdf7ae187.png)
-    - In order to identify which scrublet results should be used for downstream analyses, you need to decide which percentile variable gene threshold resulted in the  best simulated doublet bimodal distribution with an effectively set threshold. Enter that number (ie 90) into the second column of the tab separated file in `outdir/manual_selections/scrublet/scrublet_percentile_manual_selection.tsv` next to that pool. If you are not happy with any of the scrublet results, leave the second column of that row empty and use the manual rerun function. The pipeline will not proceed until all pools have a value in the second column.
+    - In order to identify which scrublet results should be used for downstream analyses, you need to decide which percentile variable gene threshold resulted in the  best simulated doublet bimodal distribution with an effectively set threshold and provide that information in the `outdir/manual_selections/scrublet/scrublet_percentile_manual_selection.tsv` file. For this example, the contents of our `scrublet_percentile_manual_selection.tsv` look like this:
+      |Pool  |  scrublet_Percentile |
+      |:-----|:----------------------------|
+      |OneK1K_scRNA_Sample1| |
+
+
+    - Enter the percentile variable gene threshold number that resulted in the best bimodal distribution and effectively selected a threshold for the doublet score into the second column of `scrublet_percentile_manual_selection.tsv`. In our case, the best figure was for 95 percent variable genes so we enter the number 95 next to our pool:
+
+      |Pool  |  scrublet_Percentile |
+      |:-----|:----------------------------|
+      |OneK1K_scRNA_Sample1| 95 |
+
+    - If you are not happy with any of the scrublet results, leave the second column of that row empty and use the manual rerun function. The pipeline will not proceed until all pools have a value in the second column.
     - Occasionally, scrublet does not choose an appropriate threshold so it will have to be set manually. Here is an example figure from that situation for "Pool7":
       ![image](https://user-images.githubusercontent.com/44268007/88889203-ed780700-d27e-11ea-9104-60d7015f2510.png)
     - In this situation, you would want to find the percentile level that results in the best bimodal distribution of the simulated doublets and then rerun with different parameters by setting "run_scrublet_manual" to `True` in the configuration yaml file and putting changing the other parameters in the `scrublet_manual` section of the configuration yaml. For this example, the best bimodal distribution of simulated doublets was for 95 percent variable genes:
