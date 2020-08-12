@@ -143,7 +143,7 @@ Ideally you would just run the pipeline and it would output all of those results
     ```bash
     snakemake \                                                       ## Run snakemake
       --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                        ## Tell snakemake which snakefile to use (defined above)
-      --configfile $CONFIG \                                          ## Tell snakemake which configuration yaml file to use (defined above)
+      --configfile $SCEQTL_PIPELINE_CONFIG \                                          ## Tell snakemake which configuration yaml file to use (defined above)
       --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
       --reason                                                        ## Tell me why you want to run the each job
     ```
