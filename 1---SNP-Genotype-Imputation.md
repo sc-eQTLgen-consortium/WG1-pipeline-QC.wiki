@@ -7,7 +7,17 @@ In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we wan
 
 
 # Required Input
-
+- SNP genotype vcf (on hg38 or hg19)
+- fam file
+  - Important for comparing reported sexes with SNP-genotype predicted sexes
+  - Within-family ID must be the same IDs that are used in the vcf file
+  - Contains following columns white-spaced separated without column names in [plink](https://www.cog-genomics.org/plink2/formats#fam) format
+    - Family ID ('FID')
+    - Within-family ID ('IID'; cannot be '0')
+    - Within-family ID of father ('0' if father isn't in dataset)
+    - Within-family ID of mother ('0' if mother isn't in dataset)
+    - Sex code ('1' = male, '2' = female, '0' = unknown)
+    - Phenotype value ('1' = control, '2' = case, '-9'/'0'/non-numeric = missing data if case/control)
 
 # Required Software
 
