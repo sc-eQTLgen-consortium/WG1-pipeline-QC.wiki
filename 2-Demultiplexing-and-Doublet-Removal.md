@@ -481,3 +481,11 @@ A number of QC figures of the singlet droplets have also been produced. These ca
     - If you still have jobs running. Snakemake won't allow you to start more than one instance at a time. This is to ensure that it doesn't start the same job more than once since it depends on the file outputs to identify what has been run. 
     - One of the jobs failed without providing an exit code for snakemake. If you check your jobs that are running on the cluster and see that there are no snakemake jobs, you can unlock the directory by running the same command with `--unlock`. This will unlock the directory and then you can run the snakemake command.
       - On our HPC, this happens often for popscle-pileup and results in a core dump file. If you find the same on your system, you may need to increase the memory allotment in the configuration yaml
+
+
+1. I am getting an error from the popscle_pileup step telling me that my chromosome ordering is different in my vcf and my bam:
+    ```
+    FATAL ERROR - 
+    [E:int32_t cmdCramDscPileup(int32_t, char**)] Your VCF/BCF files and SAM/BAM/CRAM files have different ordering of chromosomes. 
+    SAM/BAM/CRAM file has 19 before 2, but VCF/BCF file has 19 after 2
+    ```
