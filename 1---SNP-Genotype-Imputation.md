@@ -38,14 +38,24 @@ The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortiu
 * A bed file containing exons can be obtained from UCSC or another resource. Instructions for getting the bed from UCSC are in the [Additional Resources](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#exon-locations-bed) tab
 * bcftools can be used to filter based on the above criteria:
 
+
     ```bash
+    ##### Filter the Imputed SNP Genotype by Minor Allele Frequency (MAF) #####
     bcftools filter \
         --include 'MAF>=0.05' \               ## Filter by SNPs that have MAF >= 0.05
-        --regions-file exons_locations.bed \  ## bed file with exon locations
-        --skip-indels \                       ## Remove indels
-        --max-alleles 2 \                     ## Limit the SNPs to be biallelic
-        --min-alleles 2 \                     ## Limit the SNPs to be biallelic
         -O v \                                ## Output a vcf
-        --output MAF0.05_exons.vcf \          ## Output a file
-        input.vcf.gz                          ## Input file
+        --output MAF0.05.vcf input.vcf.gz     ## Output a file named "MAF0.05.vcf" and use "input.vcf.gz" as the input file
+
+    vcftools \
+         --vcf MAF0.05.vcf \                  ## Use the vcf filtered in the last step as the input for exon 
+         --max-alleles 2 \                    ## Use just locations that have 2 alleles
+         --remove-indels \                    ## Keep just SNPs, no indels
+         --bed exons_locations.bed \          ## bed file with exon locations 
+         --recode \                           ## Write out a new file that has been filtered with the indicated parameters
+         --recode-INFO-all \                  ## Keep all of the INFO fields from the original vcf
+         --out MAF0.05.ExonFiltered.vcf       ## Output filename
+
+    java -jar picard.jar SortVcf \
+      I=$DIR/MergedAutosomesFilteredGenes.recode.MAF0.05_4reorder.vcf \
+      O=$DIR/MergedAutosomesFilteredGenes.recode.MAF0.05_Reordered.vcf
     ```
