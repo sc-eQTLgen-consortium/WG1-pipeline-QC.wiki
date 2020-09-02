@@ -76,12 +76,6 @@ _Please note that all data must be aligned to hg38_
 
 
 # Required Software
-1. **Github Repository**
-    - You will also need the pipeline and additional files in this github repository. It can be cloned with:
-    ```bash
-    git clone https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC.git
-    ```
-
 1. **Singularity Image**
     - You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Unfortunately, [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images are too large to keep on github so you will have to download it from Singularity Hub with 
     ```bash
