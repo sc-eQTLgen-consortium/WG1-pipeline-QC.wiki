@@ -77,13 +77,19 @@ _Please note that all data must be aligned to hg38_
 
 # Required Software
 1. **Singularity Image**
-    - You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Unfortunately, [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images are too large to keep on github so you will have to download it from Singularity Hub with 
-    ```bash
-    singularity pull shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
-    ```
+    - You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution. To install the singularity bucket with the pipeline:
+      1. Make a directory where you want to house the pipeline 
+      1. Download the singularity bucket from singularity hub with the following
+          ```bash
+          singularity pull shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
+          ```
+      1. Set up the pipeline with the following command:
+          ```bash
+          singularity run --app setup WG1-pipeline-QC_wgpipeline.sif .
+          ```
 
-    - Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution.
-
+          - This should copy all the files from the singularity bucket that are needed to run the pipeline to the current directory
+          - ***Note:*** the pipeline assumes that the files are in the same directory as the singularity image so it is important that you do not copy them to a different location - follow the instructions above and you shouldn't have any issues
 1. **Install Snakemake**
     - Lastly, you will need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
     - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
