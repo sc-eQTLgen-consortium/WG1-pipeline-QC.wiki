@@ -85,14 +85,17 @@ _Please note that all data must be aligned to hg38_
           ```
       1. Set up the pipeline with the following command:
           ```bash
-          singularity run --app setup WG1-pipeline-QC_wgpipeline.sif .
+          singularity run --app setup WG1-pipeline-QC_wgpipeline.sif
           ```
 
           - This should copy all the files from the singularity bucket that are needed to run the pipeline to the current directory
           - ***Note:*** the pipeline assumes that the files are in the same directory as the singularity image so it is important that you do not copy them to a different location - follow the instructions above and you shouldn't have any issues
 1. **Install Snakemake**
-    - Lastly, you will need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
+    - You will also need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
     - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
+
+1. **Install scipy**
+    - The pipeline depends on scipy and will need it to be installed. Once snakemake is installed, you can install scipy with `pip install scipy`
 
 
 
@@ -489,3 +492,21 @@ A number of QC figures of the singlet droplets have also been produced. These ca
     [E:int32_t cmdCramDscPileup(int32_t, char**)] Your VCF/BCF files and SAM/BAM/CRAM files have different ordering of chromosomes. 
     SAM/BAM/CRAM file has 19 before 2, but VCF/BCF file has 19 after 2
     ```
+
+1. Some of my rules are running fine but DoubletDetection and scrublet are returning core dumps and segmentation faults, I don't know what to do?
+    - We have found that there are some environment variables that need to be set for OpenBLAS when running from snakemake built in conda. You can set these variables with:
+      ```bash
+      export OMP_NUM_THREADS=1
+      export USE_SIMPLE_THREADED_LEVEL3= 1
+      ```
+
+1. I am receiving an error from snakemake about `PuLP` and `coincbc`:
+    ```bash
+    WorkflowError:
+    You need to install at least one LP solver compatible with PuLP (e.g. coincbc). See https://coin-or.github.io/pulp for details. Alternatively, run Snakemake with --scheduler greedy.
+    ```
+    but I have both PuLP and coincbc installed and when I run with `--scheduler greedy`, it doesn't work.
+    - We have noticed this issue with snakmake version 5.25.0. PuLP was introduced in snakemake version 5.23.0 so you can try to install an earlier version of snakemake in order to omit this error. 
+
+
+
