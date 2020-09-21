@@ -486,21 +486,21 @@ A number of QC figures of the singlet droplets have also been produced. These ca
       - On our HPC, this happens often for popscle-pileup and results in a core dump file. If you find the same on your system, you may need to increase the memory allotment in the configuration yaml
 
 
-1. I am getting an error from the popscle_pileup step telling me that my chromosome ordering is different in my vcf and my bam:
+1. **I am getting an error from the popscle_pileup step telling me that my chromosome ordering is different in my vcf and my bam:**
     ```
     FATAL ERROR - 
     [E:int32_t cmdCramDscPileup(int32_t, char**)] Your VCF/BCF files and SAM/BAM/CRAM files have different ordering of chromosomes. 
     SAM/BAM/CRAM file has 19 before 2, but VCF/BCF file has 19 after 2
     ```
 
-1. Some of my rules are running fine but DoubletDetection and scrublet are returning core dumps and segmentation faults, I don't know what to do?
+1. **Some of my rules are running fine but DoubletDetection and scrublet are returning core dumps and segmentation faults, I don't know what to do?**
     - We have found that there are some environment variables that need to be set for OpenBLAS when running from snakemake built in conda. You can set these variables with:
       ```bash
       export OMP_NUM_THREADS=1
       export USE_SIMPLE_THREADED_LEVEL3= 1
       ```
 
-1. I am receiving an error from snakemake about `PuLP` and `coincbc`:
+1. **I am receiving an error from snakemake about `PuLP` and `coincbc`:**
     ```bash
     WorkflowError:
     You need to install at least one LP solver compatible with PuLP (e.g. coincbc). See https://coin-or.github.io/pulp for details. Alternatively, run Snakemake with --scheduler greedy.
