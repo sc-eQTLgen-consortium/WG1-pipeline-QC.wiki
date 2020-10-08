@@ -9,7 +9,7 @@ and three transcriptome-based doublet detection softwares:
 - [scds](https://github.com/kostkalab/scds)
 - [scrublet](https://github.com/AllonKleinLab/scrublet)
 
-The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with a [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input in the provided text files for each pool they are demultiplexing. Below are the instructions for running the demultiplexing and doublet detection software.
+The complete pipeline was built in Snakemake in order to provide reproducibility across labs and users with a [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image to enable consistency in softwares across systems. Most of the softwares (popscle-demuxlet, souporcell and scds) run without need for any user interaction besides providing input files. However, both DoubletDetection and scrublet require users to check that the thresholding used is effective for the data. Therefore, the pipeline has been built to stop and only run certain jobs after users have provided input regarding each pool they are demultiplexing. Below are the instructions for running the demultiplexing and doublet detection software.
 
 If you run into any errors, please first check the [Common Errors and How to Fix Them](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#common-errors-and-how-to-fix-them) section.
 
@@ -20,7 +20,7 @@ _Please note that all data must be aligned to hg38_
     - An hg38 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
 1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
     - Tab separated
-    - It is assumed that the pool names will be contained within  
+    - It is assumed that the pool names used here will be somewhere in the directory names for each pool
     - *Note that the file must have a header*
  
       | Pool   | N Individuals |
@@ -32,7 +32,7 @@ _Please note that all data must be aligned to hg38_
     - An example sample data table is provided in this github repository labeled `SampleSheet_example.txt`. We will use this same sample table for the example below.
 
 1. **Reference genotypes vcf**
-    - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file (MAF0.05.ExonFiltered.vcf) are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal) tab.
+    - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal) tab.
     
 1. **Cellranger output directory**
     - The pipeline assumes a cellranger output or a similar directory structure to below that contains these files:
@@ -67,11 +67,30 @@ _Please note that all data must be aligned to hg38_
        - The matrix, barcode and feature files to be used are downstream of a directory that contains the string "filtered" in the name
 
 
-1. **Directory containing files with individuals in each pool**
+1. **Directory containing files that contain individual IDs for each pool**
     - Directory should contain a file for each pool that has the ID of each individual that matches the ID used in the reference genotypes vcf
-    - Each individual should be separated by a new line
+    - Each individual ID should be separated by a new line
     - No header
     - Assumed that the file name contains the pool name somewhere within it
+
+    - For example, we may have 5 pools in this directory:
+      ```bash
+      ├──Individual_ID_Files
+         ├──Pool1.tsv
+         ├──Pool2.tsv
+         ├──Pool3.tsv
+         ├──Pool4.tsv
+         └──Pool5.tsv
+      ```
+        - And we may have 8 individuals in Pool1.tsv which would look like this:
+        ```bash
+        individual_A
+        individual_A
+        individual_A
+        individual_A
+        individual_A
+        individual_A
+
 
 
 
@@ -83,7 +102,7 @@ _Please note that all data must be aligned to hg38_
           ```bash
           singularity pull shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
           ```
-      1. Set up the pipeline with the following command:
+      1. Move to the directory where you have downloaded the singularity bucket and set up the pipeline with the following command:
           ```bash
           singularity run --app setup WG1-pipeline-QC_wgpipeline.sif
           ```
@@ -276,10 +295,18 @@ Ideally you would just run the pipeline and it would output all of those results
       |:-----|:----------------------------|
       |OneK1K_scRNA_Sample1| PASS |
 
-    - In the event that this figure does not appear to reach convergence, you will have to manually rerun DoubletDetection by changing "run_DoubletDetection_manual" to `True` in the "DoubletDetection_manual" section of the configuration file and altering the other parameters in this section. 
-      - I have not seen a pool where DoubletDetection does not reach convergence. However, if your pool doesn't reach convergence, please try the following:
-        - The first thing to try is to increase the number of iterations used by DoubletDetection to identify a doublet (`n_iterations` in the configuration yaml file) - try 100 and see if that helps DoubletDetection achieve convergence
-        - The next thing that I would try is to change the `phenograph` parameter to `True`, the `standard_scaling` to `False`, `p_thresh` to `1e-7` and `voter_thresh` to `0.8` in the configuration yaml file
+    - Sometimes DoulbetDetection does not reach convergence after 50 iterations such as below:
+    <img src="https://user-images.githubusercontent.com/44268007/95423527-f545dd00-098c-11eb-8a48-1ca6bb507151.png" width="550">
+    
+    - In this situation,  you will have to manually rerun DoulbetDetection by changing "run_DoubletDetection_manual" to `True` in the "DoubletDetection_manual" section of the configuration file and altering the other parameters in this section. 
+
+    - Most often, DoubletDetection will reach convergence with more iterations. In this case, when we set `n_iterations` in the configuration yaml file to 150, we see that we do indeed reach convergence
+
+    
+
+    <img src="https://user-images.githubusercontent.com/44268007/95423536-f7a83700-098c-11eb-8e95-3f24b89dc0b6.png" width="550">
+
+    - I have not yet encountered a pool where it did not reach convergence after 150 iterations. However, if increasing the number of iterations does not enable DoubletDetection to reach convergence, try changing the `phenograph` parameter to `True`, the `standard_scaling` to `False`, `p_thresh` to `1e-7` and `voter_thresh` to `0.8` in the configuration yaml file
           - Note that this will cause DoubletDetection to run for much more time and use much more memory so you may have to change the memory and thread options accordingly
       - Please note that you have to indicate the pools that need to be rerun in this section as well - a list of pools that need to be rerun should be designated in the `DoubletDetection_manual_pools` parameter of the configuration yaml file. 
       - After you have changed the parameters for a manual rerun, you can run the job with the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) commands as before. Be aware that the files in the DoubletDetection directory will be overwritten by running this manual step.
@@ -287,6 +314,7 @@ Ideally you would just run the pipeline and it would output all of those results
 1. Next let's check the scrublet results to see if the thresholding was automatically well chosen. Remember that we ran scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Take a look at the "doublet_score_histogram.png" in each of the scrublet directories in each of the pool directories. You want to see that the threshold that was automatically selected nicely separates a bimodal distribution of simulated doublets like below:
 
     ![image](https://user-images.githubusercontent.com/44268007/88887847-5f028600-d27c-11ea-8552-723bdf7ae187.png)
+
     - In order to identify which scrublet results should be used for downstream analyses, you need to decide which percentile variable gene threshold resulted in the  best simulated doublet bimodal distribution with an effectively set threshold and provide that information in the `outdir/manual_selections/scrublet/scrublet_percentile_manual_selection.tsv` file. For this example, the contents of our `scrublet_percentile_manual_selection.tsv` look like this:
       |Pool  |  scrublet_Percentile |
       |:-----|:----------------------------|
