@@ -102,7 +102,7 @@ _Please note that all data must be aligned to hg38_
       1. Move to the directory that you just make to house the pipeline
       1. Download the singularity bucket from singularity hub with the following
           ```bash
-          singularity pull shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
+          singularity pull --name WG1-pipeline-QC_wgpipeline.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
           ```
       1. Set up the pipeline with the following command:
           ```bash
