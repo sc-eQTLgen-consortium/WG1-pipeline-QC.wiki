@@ -106,7 +106,9 @@ _Please note that all data must be aligned to hg38_
           ```
       1. Set up the pipeline with the following command:
           ```bash
-          singularity run --app setup WG1-pipeline-QC_wgpipeline.sif .
+          singularity run --app snakefile WG1-pipeline-QC_wgpipeline.sif .
+          singularity run --app mods WG1-pipeline-QC_wgpipeline.sif .
+          singularity run --app yaml WG1-pipeline-QC_wgpipeline.sif .
           ```
 
           - This should copy all the files from the singularity bucket that are needed to run the pipeline to the current directory
