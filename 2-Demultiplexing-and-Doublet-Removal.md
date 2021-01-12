@@ -145,15 +145,16 @@ Please see below for additional details on acquiring these software pieces:
     - You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution. To install the singularity bucket with the pipeline:
       1. Make a directory where you want to house the pipeline 
       1. Move to the directory that you just make to house the pipeline
-      1. Download the singularity bucket from singularity hub with the following
+      1. Download the singularity bucket from singularity hub. You will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
-          singularity pull --name WG1-pipeline-QC_wgpipeline.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
+          singularity pull --no-home --bind <absolute_directory_path> --name WG1-pipeline-QC_wgpipeline.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
           ```
       1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
           singularity run --bind <absolute_directory_path> --app snakefile WG1-pipeline-QC_wgpipeline.sif .
           singularity run --bind <absolute_directory_path> --app mods WG1-pipeline-QC_wgpipeline.sif .
           singularity run --bind <absolute_directory_path> --app yaml WG1-pipeline-QC_wgpipeline.sif .
+          singularity run --bind <absolute_directory_path> --app includes WG1-pipeline-QC_wgpipeline.sif .
           ```
           - If you want to use the smaller test dataset to test the pipeline and installation, please also run:
             ```bash
@@ -225,13 +226,15 @@ Ideally you would just run the pipeline and it would output all of those results
 Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). We will use the full test dataset described at the beginning. If you decide to also use this dataset, your results should be similar to what is presented here.
 
 1. First let's do a "dry run".  This will allow [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to check all our files and tell us which jobs it will run:
-    ```bash
-    snakemake \                                                       ## Run snakemake
-      --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                        ## Tell snakemake which snakefile to use (defined above)
-      --configfile $SCEQTL_PIPELINE_CONFIG \                          ## Tell snakemake which configuration yaml file to use (defined above)
-      --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
-      --reason                                                        ## Tell me why you want to run the each job
-    ```
+
+      ```bash
+      snakemake \
+          --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+          --configfile $SCEQTL_PIPELINE_CONFIG \
+          --dryrun \
+          --reason
+      ```
+
     - Here is an example dryrun output for one pool:
     <img src="https://user-images.githubusercontent.com/44268007/88874676-c7426f00-d25e-11ea-95d0-fde7bc26f866.png" width="750">
 
@@ -240,12 +243,12 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
 
 1. We can also create a directed acyclic graph (dag) showing each of the jobs that will be run and their dependency on one another:
     ```bash
-    snakemake \                                                       ## Run snakemake
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## Tell snakemake which snakefile to use
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## use the configuration yaml file that you edited
-        --dag | \                                                     ## Make a directed acyclic graph
-        dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
-            > dag.svg                                                 ## Write out to a file name dag.svg
+    snakemake \                                                       
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        
+        --dag | \                                                     
+        dot -Tsvg \                                                   
+            > dag.svg 
     ```
     - Here's an example of a dag for the above dry run
     ![image](https://user-images.githubusercontent.com/44268007/88876302-2190ff00-d262-11ea-9a79-61448064b101.png)
@@ -259,7 +262,7 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
         --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## tell snakemake what snakefile to use
         --configfile $SCEQTL_PIPELINE_CONFIG \                        ## tell snakemake where the configuration yaml is (defined above)
         --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
-        --jobs 20 \                                                  ## The maximum number of jobs to run in parallel
+        --jobs 20 \                                                   ## The maximum number of jobs to run in parallel
         --use-singularity \                                           ## Tell snakemake that you will be using a singularity image
         --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
         --keep-going \                                                ## If one job fails, keep running independent jobs
