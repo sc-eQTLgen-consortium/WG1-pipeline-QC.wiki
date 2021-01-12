@@ -16,23 +16,61 @@ If you run into any errors, please first check the [Common Errors and How to Fix
 
 # Required Input
 _Please note that all data must be aligned to hg38_
-1. **hg38 fasta reference**
-    - An hg38 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
-1. **Sample Table file that has Pools in the first column and the number of individuals per pool in the second column**
+
+Here is a table of the input you will need:
+
+| Input   | Example Included with Test Data? |
+|:--------|:-------------:|
+| hg38 fasta reference  | No    |
+| Sample Table tsv | Yes |
+|Cellranger output directory | Yes |
+| Reference genotypes vcf| Yes |
+| Per pool files that contain individual IDs | Yes |
+
+For more detailed instructions for each required input, please see below
+
+### hg38 fasta reference
+
+- An hg38 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
+
+### Data
+
+_We have provided a test dataset that contains one pool of a 10x run. This dataset will be used for all example steps below. The gzipped directory that contains all the required files can be downloaded from https://www.dropbox.com/s/f631raoi9zwztvs/TestData4PipelineFull.tar.gz. This gzipped directory is ~40Gb. If you don't want to download such a large amount of data, we have included a significantly down-sized and sub-sampled version of this dataset provided in the Singularity image (in the [Required Software](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-software) section below). Here is the structure of the unzipped TestData4PipelineFull directory:_
+
+```bash
+TestData4PipelineFull
+├── donor_list.txt
+├── individuals_list_dir
+│   └── test_dataset.txt
+├── samplesheet.txt
+├── test_dataset
+│   ├── outs
+│   │   └── filtered_gene_bc_matrices
+│   │       └── Homo_sapiens_GRCh38p10
+│   │           ├── barcodes.tsv
+│   │           ├── genes.tsv
+│   │           └── matrix.mtx
+│   ├── possorted_genome_bam.bam
+│   └── possorted_genome_bam.bam.bai
+└── test_dataset.vcf
+```
+
+
+### *Here is a detailed list of the required pieces of data:*
+
+1. **Sample Table tsv that has Pools in the first column and the number of individuals per pool in the second column**
     - Tab separated
     - It is assumed that the pool names used here will be somewhere in the directory names for each pool
-    - *Note that the file must have a header*
- 
+    - This file must have a header
+    - The Sample Table provided in the test dataset is the `TestData4PipelineFull/samplesheet.txt` file:
+
       | Pool   | N Individuals |
       |--------|:-------------:|
-      | Pool1  | 8             |
-      | Pool2  | 5             |
-      | ...    | ...           |
-      | Pooln  | 16            |
-    - An example sample data table is provided in this github repository labeled `SampleSheet_example.txt`. We will use this same sample table for the example below.
+      | test_dataset  | 14     |
 
 1. **Reference genotypes vcf**
     - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal) tab.
+    - The vcf provided in the test dataset is the `TestData4PipelineFull/test_dataset.vcf` file
     
 1. **Cellranger output directory**
     - The pipeline assumes a cellranger output or a similar directory structure to below that contains these files:
@@ -65,37 +103,44 @@ _Please note that all data must be aligned to hg38_
        - The names of the pool directories are the same as those input into the Sample Table **or** the names of the pools in the Sample Table are contained somewhere within the name of the pool directories that contain the bam and matrix files
        - There is only one bam file within the Pool directory
        - The matrix, barcode and feature files to be used are downstream of a directory that contains the string "filtered" in the name
-
+    - The test dataset cellranger output directory is `TestData4PipelineFull/test_dataset`
 
 1. **Directory containing files that contain individual IDs for each pool**
     - Directory should contain a file for each pool that has the ID of each individual that matches the ID used in the reference genotypes vcf
     - Each individual ID should be separated by a new line
     - No header
     - Assumed that the file name contains the pool name somewhere within it
+    - In the test dataset, this file is `TestData4PipelineFull/individuals_list_dir/donor_list.txt`:
+    ```bash
+    113_113
+    349_350
+    352_353
+    39_39
+    40_40
+    41_41
+    42_42
+    43_43
+    465_466
+    596_597
+    597_598
+    632_633
+    633_634
+    660_661
+    ```
 
-    - Here's an example
-      - If we have 5 total pools, our directory with individual IDs would look like this:
-      ```bash
-      ├──Individual_ID_Files
-         ├──Pool1.tsv
-         ├──Pool2.tsv
-         ├──Pool3.tsv
-         ├──Pool4.tsv
-         └──Pool5.tsv
-      ```
-        - And if we have 8 individuals in Pool1 so the contents of Pool1.tsv would look like this:
-        ```bash
-        individual_A
-        individual_B
-        individual_C
-        individual_D
-        individual_E
-        individual_F
-        individual_G
-        individual_H
-        ```
 
 # Required Software
+
+Here is a table listing all the required software to run this pipeline:
+
+| Software   | Requires Additional Set up Steps? |
+|:--------|:-------------:|
+| Singularity Image  | Yes    |
+| Snakemake | No |
+| scipy | No |
+
+Please see below for additional details on acquiring these software pieces:
+
 1. **Singularity Image**
     - You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution. To install the singularity bucket with the pipeline:
       1. Make a directory where you want to house the pipeline 
@@ -104,17 +149,21 @@ _Please note that all data must be aligned to hg38_
           ```bash
           singularity pull --name WG1-pipeline-QC_wgpipeline.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
           ```
-      1. Set up the pipeline with the following command:
+      1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
           singularity run --bind <absolute_directory_path> --app snakefile WG1-pipeline-QC_wgpipeline.sif .
           singularity run --bind <absolute_directory_path> --app mods WG1-pipeline-QC_wgpipeline.sif .
           singularity run --bind <absolute_directory_path> --app yaml WG1-pipeline-QC_wgpipeline.sif .
-          singularity run --bind <absolute_directory_path> --app test_dataset WG1-pipeline-QC_wgpipeline.sif .
-          tar xzvf TestData4PipelineSmall.tar.gz
           ```
-
+          - If you want to use the smaller test dataset to test the pipeline and installation, please also run:
+            ```bash
+            singularity run --bind <absolute_directory_path> --app test_dataset WG1-pipeline-QC_wgpipeline.sif .
+            tar xzvf TestData4PipelineSmall.tar.gz
+            ```
+            - The directory structure is exactly the same as the full test dataset but the parent directory is called `TestData4PipelineSmall`
           - This should copy all the files from the singularity bucket that are needed to run the pipeline to the current directory
           - ***Note:*** the pipeline assumes that the files are in the same directory as the singularity image so it is important that you do not copy them to a different location - follow the instructions above and you shouldn't have any issues
+
 1. **Install Snakemake**
     - You will also need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
     - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
@@ -173,7 +222,9 @@ Ideally you would just run the pipeline and it would output all of those results
 
 ## Phase 1
 
-1. Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). First let's do a "dry run".  This will allow [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to check all our files and tell us which jobs it will run:
+Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). We will use the full test dataset described at the beginning. If you decide to also use this dataset, your results should be similar to what is presented here.
+
+1. First let's do a "dry run".  This will allow [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to check all our files and tell us which jobs it will run:
     ```bash
     snakemake \                                                       ## Run snakemake
       --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                        ## Tell snakemake which snakefile to use (defined above)
@@ -185,7 +236,7 @@ Ideally you would just run the pipeline and it would output all of those results
     <img src="https://user-images.githubusercontent.com/44268007/88874676-c7426f00-d25e-11ea-95d0-fde7bc26f866.png" width="750">
 
       - Note that the jobs: "all", "make_DoubletDetection_selection_df" and "make_scrublet_selection_df" will only run one count regardless of the number of Pools that you have but all other jobs will run the count number of pools that are being demultiplexed (ie if 4 pools are being demultiplexed, then the count should be 4)
-      - For this example, we are using the example Sample Table (#2 of [Required Input](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input)) in this github repository: `SampleSheet_example.txt`, which only contains one pool of 12 individuals
+      - For this example, we are using the example Sample Table (#2 of [Required Input](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input)) in this github repository: `samplesheet.txt`, which only contains one pool of 12 individuals
 
 1. We can also create a directed acyclic graph (dag) showing each of the jobs that will be run and their dependency on one another:
     ```bash
@@ -208,7 +259,7 @@ Ideally you would just run the pipeline and it would output all of those results
         --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## tell snakemake what snakefile to use
         --configfile $SCEQTL_PIPELINE_CONFIG \                        ## tell snakemake where the configuration yaml is (defined above)
         --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
-        --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
+        --jobs 20 \                                                  ## The maximum number of jobs to run in parallel
         --use-singularity \                                           ## Tell snakemake that you will be using a singularity image
         --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
         --keep-going \                                                ## If one job fails, keep running independent jobs
