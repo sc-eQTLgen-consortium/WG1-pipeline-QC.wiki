@@ -248,128 +248,127 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
         --configfile $SCEQTL_PIPELINE_CONFIG \                        
         --dag | \                                                     
         dot -Tsvg \                                                   
-            > dag.svg 
+            > dag1.svg 
     ```
     - Here's an example of a dag for the above dry run
-    ![image](https://user-images.githubusercontent.com/44268007/88876302-2190ff00-d262-11ea-9a79-61448064b101.png)
-    - The name of the pool we are using in this example is "OneK1K_scRNA_Sample1"
+    ![dag1](https://user-images.githubusercontent.com/44268007/104383470-cc327b00-557f-11eb-8cfe-f9f6f4a9e455.png)
+    - The name of the pool we are using in this example is "test_dataset"
     - As you can see, the jobs for each of the softwares are independent of one another
 
 1. Next we can actually submit the pipeline so that each of the jobs are run. I don't recommend running this pipeline locally because because it will require many parallel jobs, some of which could use upwards of 250GB of memory. Therefore, you can ask [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to run each independent job as a separate cluster submission with the following code (or some variation of it depending on your system):  
     ```bash
-    nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
-      snakemake \                                                     ## the snakemake command
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## tell snakemake what snakefile to use
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## tell snakemake where the configuration yaml is (defined above)
-        --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
-        --jobs 20 \                                                   ## The maximum number of jobs to run in parallel
-        --use-singularity \                                           ## Tell snakemake that you will be using a singularity image
-        --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
-        --keep-going \                                                ## If one job fails, keep running independent jobs
-        --cluster \                                                   ## Tell snakemake to run these on the cluster
-            "qsub -S /bin/bash \                                      ## The cluster command will depend on your system. Our HPC is sge
-            -q short.q \                                              ## The name of the queue you want to use. Some of the jobs can take quite some time so you may have to use a longer queue accordingly
-            -r yes \                                                  ## Indicates that the job can be rerun
-            -pe smp {threads} \                                       ## The number of threads the job will use. This is pulled directly from the snakemake file for each independent job but is defined by the user in the configuration yaml file for each job
-            -l tmp_requested={resources.disk_per_thread_gb}G \        ## The amount of disk space that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
-            -l mem_requested={resources.mem_per_thread_gb}G \         ## The amount of memory that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
-            -e $LOG \                                                 ## The log directory that the cluster errors should be written to
-            -o $LOG \                                                 ## The log directory that the cluster output should be written to
-            -j y \                                                    ## I like to have the error and output files combined into a single file so I don't have extra
-            -V" \                                                     ## Pass everything defined in the current environment to the job
-    > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &                      ## Since I don't want to watch all the output from snakemake appear on my screen for ages, have it write out to a file and tell it to run in the background
+    nohup \
+      snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
-    - A couple of additional notes about the above command:
-      - The pipeline has been setup to use more memory with each rerun, which is increased linearly. This has been done so that the user does not have to manually increase and manually rerun when a job fails. Therefore, if the user has indicated that 20GB should be used with 1 thread, that amount will be used for the first run and if it fails, 40GB with 1 thread would be used, then 60GB and so on. Of course this will only happen if `--restart-times` is used in the snakemake command 
-      - You can also use `--resources` as another parameter to constrain the maximum amount of resources that will be used so it won't try to use more than a total amount of memory across all the jobs. The addition of this parameter would look something like this:
-      ```bash
-      --resources mem_mb=500000                                       ## If you have 10 jobs that are trying to use 100GB each, only 5 of them will be run at a time
-      ```
-      - There are many additional parameters that can be used by [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) which can be found on their [website](https://snakemake.readthedocs.io/en/stable/executing/cli.html)
-      - Souporcell and popscle can take up to a day or so to run. Popscle-pileup (the step before using demuxlet) also uses a huge amount of resources and will fail if it doesn't have enough memory. However, remember that if you use the `--restart-times` option, this will enable it to restart automatically with more memory. However, we have noticed that on our cluster, popscle will core dump or stop without returning a failed signal to snakemake. In these instances, snakemake does not know that it failed and thus does not know that it has to be rerun. Therefore, the user may have to manually rerun popscle-pileup after increasing the amount of memory
+    - A couple of notes about the above command:
+      - Using `nohup` enables us to let the pipeline keep running when we log out of the cluster
+      - Using <code>> $LOG/nohup_\`date +%Y-%m-%d.%H:%M:%S\`.log &<code> enables the snakemake command to be run in the background and write the output to be written to a file in your `$LOG` directory
+      - The pipeline has been setup to use more memory with each automatic rerun, which is increased linearly. This has been done so that the user does not have to manually increase and manually rerun when a job fails. Therefore, if the user has indicated that 20GB should be used with 1 thread, that amount will be used for the first run and if it fails, 40GB with 1 thread would be used, then 60GB and so on. Of course this will only happen if `--restart-times` is used in the snakemake command 
+      - There are many additional parameters that can be used by [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) which can be found on their [website](https://snakemake.readthedocs.io/en/stable/executing/cli.html) such as `--resources` which may be helpful for some people
+      - Souporcell and popscle can take up to a day or so to run. 
+      - Popscle-pileup (the step before using demuxlet) also uses a huge amount of resources and will fail if it doesn't have enough memory. We have noticed that on our cluster, popscle will core dump or stop without returning a failed signal to snakemake. In these instances, snakemake does not know that it failed and thus does not know that it has to be rerun. Therefore, the user may have to manually rerun popscle-pileup after increasing the amount of memory in the yaml file in the `popscle` section
 
 1. Once those jobs have finished running you should have a data structure similar to this:
     - There should be one manual_selections folder and one folder for each of the pools with subdirectories for each of the softwares.
 
-    ![image](https://user-images.githubusercontent.com/44268007/88882473-33c66980-d271-11ea-9e92-c7bf07df9638.png)
+    <img width="324" alt="Screen Shot 2021-01-13 at 8 18 26 am" src="https://user-images.githubusercontent.com/44268007/104384376-46afca80-5581-11eb-88a4-9865407e3db2.png">
 
 ## Phase 2
 1. Now we can run the next steps of the pipeline: DoubletDetection and Scrublet. These two softwares require that the user look at the output and decide if the thresholding is reasonable. Scrublet is sensitive to which percentile of variable genes are used for simulating and identifying doublets so, by default, we run scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Let's take a look at the jobs that will be run with a "dry run" using the same code as before:
-    ```bash
-    snakemake \                                                       ## Run snakemake
-      --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                        ## Tell snakemake which snakefile to use (defined above)
-      --configfile $SCEQTL_PIPELINE_CONFIG \                          ## Tell snakemake which configuration yaml file to use (defined above)
-      --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
-      --reason                                                        ## Tell me why you want to run the each job
-    ```
+      ```bash
+      snakemake \
+          --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+          --configfile $SCEQTL_PIPELINE_CONFIG \
+          --dryrun \
+          --reason
+      ```
     - Here is the output for the dry run with one pool:
     ![image](https://user-images.githubusercontent.com/44268007/88883136-b6035d80-d272-11ea-8dcb-c16303b7595c.png)
-    - As you can see, there is 1 job that will be run for DoubletDetection and 4 that will be run for scrublet for our one pool (OneK1K_scRNA_Sample1)
+    - As you can see, there is 1 job that will be run for DoubletDetection and 4 that will be run for scrublet for our one pool (test_dataset)
 
 1. Let's take a look at the dag using the same code as before:
     ```bash
-    snakemake \                                                       ## Run snakemake
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## Tell snakemake which snakefile to use
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## use the configuration yaml file that you edited
-        --dag | \                                                     ## Make a directed acyclic graph
-        dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
-            > dag.svg                                                 ## Write out to a file name dag.svg
+    snakemake \                                                       
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        
+        --dag | \                                                     
+        dot -Tsvg \                                                   
+            > dag2.svg 
     ```
-    - Here is the dag for the one pool that we already ran the first set of jobs for (OneK1K_scRNA_Sample1):
-    ![image](https://user-images.githubusercontent.com/44268007/88884838-8e15f900-d276-11ea-9c1a-4ca89fbc6e83.png)
+    - Here is the dag for the one pool that we already ran the first set of jobs for (test_dataset):
+    ![dag2](https://user-images.githubusercontent.com/44268007/104384728-dfdee100-5581-11eb-8e56-c30874e05e53.png)
     - As you can see, snakemake uses dashed lines for the jobs that are completed and solid lines for the jobs that still have to be run 
 
 1. Now let's run those jobs: the 1 DoubletDetection job and the 4 scrublet jobs using the same code as before:
     ```bash
-    nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
-      snakemake \                                                     ## the snakemake command
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## tell snakemake what snakefile to use
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## tell snakemake where the configuration yaml is (defined above)
-        --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
-        --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
-        --use-singularity \                                           ## Tell snakemake that you will be using a singularity image
-        --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
-        --keep-going \                                                ## If one job fails, keep running independent jobs
-        --cluster \                                                   ## Tell snakemake to run these on the cluster
-            "qsub -S /bin/bash \                                      ## The cluster command will depend on your system. Our HPC is sge
-            -q short.q \                                              ## The name of the queue you want to use. Some of the jobs can take quite some time so you may have to use a longer queue accordingly
-            -r yes \                                                  ## Indicates that the job can be rerun
-            -pe smp {threads} \                                       ## The number of threads the job will use. This is pulled directly from the snakemake file for each independent job but is defined by the user in the configuration yaml file for each job
-            -l tmp_requested={resources.disk_per_thread_gb}G \        ## The amount of disk space that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
-            -l mem_requested={resources.mem_per_thread_gb}G \         ## The amount of memory that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
-            -e $LOG \                                                 ## The log directory that the cluster errors should be written to
-            -o $LOG \                                                 ## The log directory that the cluster output should be written to
-            -j y \                                                    ## I like to have the error and output files combined into a single file so I don't have extra
-            -V" \                                                     ## Pass everything defined in the current environment to the job
-    > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &                      ## Since I don't want to watch all the output from snakemake appear on my screen for ages, have it write out to a file and tell it to run in the background
+    nohup \
+      snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
 
-1. These jobs should not take as many resources or as long as the previous jobs so they should be done in a matter of hours. When they have completed, the data structure in your output directory should be similar to the following example with just one pool (OneK1K_scRNA_Sample1). The new directories and files are highlighted in red:
-    ![image](https://user-images.githubusercontent.com/44268007/88886063-de8e5600-d278-11ea-853b-a41a2579630d.png)
+1. These jobs should not take as many resources or as long as the previous jobs so they should be done in a matter of hours. When they have completed, the data structure in your output directory should be similar to the following example with just one pool (test_dataset). The new directories and files are highlighted in red:
+    <img width="350" alt="Screen Shot 2021-01-13 at 8 00 27 pm" src="https://user-images.githubusercontent.com/44268007/104434007-a4bccc00-55da-11eb-8013-529f8ce5c394.png">
 
 ## Manual Inspection of DoubletDetection and Scrublet Results
 1. Now comes the manual part of the pipeline. Let's start with the DoubletDetection output. Take a look at the "convergence_test.pdf" in the DoubletDetection folder in each Pool directory. Ideally, the doublet number predicted should converge toward a common number with each iteration similar to the figure below:
 
-    ![image](https://user-images.githubusercontent.com/44268007/88886500-c539d980-d279-11ea-82e9-d6bb63ad856f.png)
+    <img width="500" src="https://user-images.githubusercontent.com/44268007/104434976-ccf8fa80-55db-11eb-9f30-00f71e4592d4.png">
     
     - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. For this example, this is what our tsv looks like:
       |Pool  |  DoubletDetection_PASS_FAIL |
       |:-----|:----------------------------|
-      |OneK1K_scRNA_Sample1| |
+      |test_dataset| |
 
     - Type "PASS" next to the pools that passed and "FAIL" next to the pools that failed the manual inspection. The pipeline will not proceed until all samples are indicated as "PASS". Since DoubletDetection reached convergence above, we will type "PASS" into the second column of the table:
       |Pool  |  DoubletDetection_PASS_FAIL |
       |:-----|:----------------------------|
-      |OneK1K_scRNA_Sample1| PASS |
+      |test_dataset| PASS |
 
     - Sometimes DoulbetDetection does not reach convergence after 50 iterations such as below:
-    <img src="https://user-images.githubusercontent.com/44268007/95423527-f545dd00-098c-11eb-8a48-1ca6bb507151.png" width="550">
+    <img src="https://user-images.githubusercontent.com/44268007/95423527-f545dd00-098c-11eb-8a48-1ca6bb507151.png" width="500">
     
     - In this situation,  you will have to manually rerun DoulbetDetection by changing "run_DoubletDetection_manual" to `True` in the "DoubletDetection_manual" section of the configuration file and altering the other parameters in this section. 
 
     - Most often, DoubletDetection will reach convergence with more iterations. In this case, when we set `n_iterations` in the configuration yaml file to 150, we see that we do indeed reach convergence
 
-    <img src="https://user-images.githubusercontent.com/44268007/95423536-f7a83700-098c-11eb-8e95-3f24b89dc0b6.png" width="550">
+    <img src="https://user-images.githubusercontent.com/44268007/95423536-f7a83700-098c-11eb-8e95-3f24b89dc0b6.png" width="500">
 
     - I have not yet encountered a pool where DoulbetDetection did not reach convergence after 150 iterations. However, if increasing the number of iterations does not enable DoubletDetection to reach convergence, try changing the `phenograph` parameter to `True`, the `standard_scaling` to `False`, `p_thresh` to `1e-7` and `voter_thresh` to `0.8` in the configuration yaml file
           - Note that this will cause DoubletDetection to run for much more time and use much more memory so you may have to change the memory and thread options accordingly
@@ -378,19 +377,19 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
 
 1. Next let's check the scrublet results to see if the thresholding was automatically well chosen. Remember that we ran scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Take a look at the "doublet_score_histogram.png" in each of the scrublet directories in each of the pool directories. You want to see that the threshold that was automatically selected nicely separates a bimodal distribution of simulated doublets like below:
 
-    ![image](https://user-images.githubusercontent.com/44268007/88887847-5f028600-d27c-11ea-8552-723bdf7ae187.png)
+    ![doublet_score_histogram](https://user-images.githubusercontent.com/44268007/104436850-016db600-55de-11eb-8f75-229338f7bac7.png)
 
     - In order to identify which scrublet results should be used for downstream analyses, you need to decide which percentile variable gene threshold resulted in the  best simulated doublet bimodal distribution with an effectively set threshold and provide that information in the `outdir/manual_selections/scrublet/scrublet_percentile_manual_selection.tsv` file. For this example, the contents of our `scrublet_percentile_manual_selection.tsv` look like this:
       |Pool  |  scrublet_Percentile |
       |:-----|:----------------------------|
-      |OneK1K_scRNA_Sample1| |
+      |test_dataset| |
 
 
     - Enter the percentile variable gene threshold number that resulted in the best bimodal distribution and effectively selected a threshold for the doublet score into the second column of `scrublet_percentile_manual_selection.tsv`. In our case, the best distribution and threshold selection was for 95th percentile variable genes so we enter the number 95 next to our pool:
 
       |Pool  |  scrublet_Percentile |
       |:-----|:----------------------------|
-      |OneK1K_scRNA_Sample1| 95 |
+      |test_dataset| 95 |
 
     - If you are not happy with any of the scrublet results, leave the second column of that row empty and use the manual rerun function. The pipeline will not proceed until all pools have a value in the second column.
     - Occasionally, scrublet does not choose an appropriate threshold so it will have to be set manually. Here is an example figure from that situation for "Pool7":
@@ -416,64 +415,63 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
 
 ## Last run
 1. Ok, done with the hard part. Now that you have decided that DoubletDetection and scrublet effectively identified doublets for each of your pools, make sure that you have all the rows of the second column in the manual_selections files filled in with appropriate values. Now the pipeline will proceed with the final steps of merging the results, identifying final cell types and producing QC figures. Let's make sure that is what will be run by doing a dry run:
-    ```bash
-    snakemake \                                                       ## Run snakemake
-      --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                        ## Tell snakemake which snakefile to use (defined above)
-      --configfile $SCEQTL_PIPELINE_CONFIG \                          ## Tell snakemake which configuration yaml file to use (defined above)
-      --dryrun                                                        ## Do a "dryrun" so don't submit any jobs but tell me what you would run 
-      --reason                                                        ## Tell me why you want to run the each job
-    ```
+      ```bash
+      snakemake \
+          --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+          --configfile $SCEQTL_PIPELINE_CONFIG \
+          --dryrun \
+          --reason
+      ```
     - Here is the output for the dry run with one pool:
     ![image](https://user-images.githubusercontent.com/44268007/88890725-303ade80-d281-11ea-981e-52d6494e44ab.png)
 
 1. Let's take a look at the dag for this last [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) run using the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) command:
     ```bash
-    snakemake \                                                       ## Run snakemake
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## Tell snakemake which snakefile to use
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## use the configuration yaml file that you edited
-        --dag | \                                                     ## Make a directed acyclic graph
-        dot -Tsvg \                                                   ## Dot from Graphviz provides visualization
-            > dag.svg                                                 ## Write out to a file name dag.svg
+    snakemake \                                                       
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      
+        --configfile $SCEQTL_PIPELINE_CONFIG \                        
+        --dag | \                                                     
+        dot -Tsvg \                                                   
+            > dag3.svg 
     ```
 
-    ![image](https://user-images.githubusercontent.com/44268007/88891047-a2abbe80-d281-11ea-8b42-532aab6c3827.png)
+    ![dag3](https://user-images.githubusercontent.com/44268007/104440992-fe28f900-55e2-11eb-99b1-dd4d6c568217.png)
 
     - As you can see, the first jobs that will be run are jobs to check whether the your input is complete, then the results from each of the softwares will be combined into a single tab separated file, the individual IDs will be added for the souporcell results (which just identifies clusters by default but doesn't assign individual IDs to them). Then a few final checks will be done before producing the final QC figures.
 
 1. Let's run the final steps of the pipeline with the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) command as before:
     ```bash
-    nohup \                                                           ## this will allow snakmake to run in the background, monitoring the jobs that are submitted to the cluster even after you are no longer monitoring the job
-      snakemake \                                                     ## the snakemake command
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      ## tell snakemake what snakefile to use
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        ## tell snakemake where the configuration yaml is (defined above)
-        --rerun-incomplete \                                          ## If a job didn't fully complete running from a previous run, it will rerun it
-        --jobs 200 \                                                  ## The maximum number of jobs to run in parallel
-        --use-singularity \                                           ## Tell snakemake that you will be using a singularity image
-        --restart-times 2 \                                           ## If the job fails, it will try to rerun this many additional times
-        --keep-going \                                                ## If one job fails, keep running independent jobs
-        --cluster \                                                   ## Tell snakemake to run these on the cluster
-            "qsub -S /bin/bash \                                      ## The cluster command will depend on your system. Our HPC is sge
-            -q short.q \                                              ## The name of the queue you want to use. Some of the jobs can take quite some time so you may have to use a longer queue accordingly
-            -r yes \                                                  ## Indicates that the job can be rerun
-            -pe smp {threads} \                                       ## The number of threads the job will use. This is pulled directly from the snakemake file for each independent job but is defined by the user in the configuration yaml file for each job
-            -l tmp_requested={resources.disk_per_thread_gb}G \        ## The amount of disk space that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
-            -l mem_requested={resources.mem_per_thread_gb}G \         ## The amount of memory that will be requested for the job per thread. Again, snakemake pulls the number from the Snakefile but it is defined in the configuration yaml file 
-            -e $LOG \                                                 ## The log directory that the cluster errors should be written to
-            -o $LOG \                                                 ## The log directory that the cluster output should be written to
-            -j y \                                                    ## I like to have the error and output files combined into a single file so I don't have extra
-            -V" \                                                     ## Pass everything defined in the current environment to the job
-    > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &                      ## Since I don't want to watch all the output from snakemake appear on my screen for ages, have it write out to a file and tell it to run in the background
+    nohup \
+      snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
 
     - The QC figures use [Seurat](https://satijalab.org/seurat/) to merge and process the data from each pool so the amount of memory that will be needed for this step will be dependent on the number of pools in your dataset. Like all other steps, depending on the number indicated for `--restart-times`, this step will rerun with more memory if it fails.
 
 1. Following completion of these last steps, your final directory structure should be similar to the following with the new directories and files highlighted in red:
-    <p align="left">
-      <img width="460" height="700" src="https://user-images.githubusercontent.com/44268007/88893958-4c8d4a00-d286-11ea-86fa-f8cc246b9d84.png">
-    </p>
-    <p align="left">
-      <img width="460" height="700" src="https://user-images.githubusercontent.com/44268007/88893998-5c0c9300-d286-11ea-98a3-d29e255e13db.png">
-    </p>
+    <img width="350" alt="Screen Shot 2021-01-13 at 9 24 58 pm" src="https://user-images.githubusercontent.com/44268007/104444376-9fb24980-55e7-11eb-9c6b-f2f75ec00c67.png">
+
+1. In addition, you will have an additional directory called `QC_figures`:
+
+    <img width="460" alt="Screen Shot 2021-01-13 at 9 37 29 pm" src="https://user-images.githubusercontent.com/44268007/104444390-a345d080-55e7-11eb-8b8e-4cc1b7b98ecf.png">
 
 ## Checking the Output
 1. Now you should check the assignments of individuals to the clusters identified by souporcell. Those results are located in each pool directory in the `souporcell/genotype_correlations/` directory. Take a look at the `pearson_correlation.png` which should have the pearson correlation between each genotypes from each cluster identified by souporcell and the genotypes of the individuals that were in that pool. Your figure should look similar to:
