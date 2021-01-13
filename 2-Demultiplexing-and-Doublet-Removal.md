@@ -467,6 +467,7 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
     - The QC figures use [Seurat](https://satijalab.org/seurat/) to merge and process the data from each pool so the amount of memory that will be needed for this step will be dependent on the number of pools in your dataset. Like all other steps, depending on the number indicated for `--restart-times`, this step will rerun with more memory if it fails.
 
 1. Following completion of these last steps, your final directory structure should be similar to the following with the new directories and files highlighted in red:
+
     <img width="350" alt="Screen Shot 2021-01-13 at 9 24 58 pm" src="https://user-images.githubusercontent.com/44268007/104444376-9fb24980-55e7-11eb-9c6b-f2f75ec00c67.png">
 
 1. In addition, you will have an additional directory called `QC_figures`:
@@ -476,24 +477,27 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
 ## Checking the Output
 1. Now you should check the assignments of individuals to the clusters identified by souporcell. Those results are located in each pool directory in the `souporcell/genotype_correlations/` directory. Take a look at the `pearson_correlation.png` which should have the pearson correlation between each genotypes from each cluster identified by souporcell and the genotypes of the individuals that were in that pool. Your figure should look similar to:
 
-    ![image](https://user-images.githubusercontent.com/44268007/88897912-32a23600-d28b-11ea-8e2b-9d377d726909.png)
+    ![pearson_correlation](https://user-images.githubusercontent.com/44268007/104514035-87bae400-5640-11eb-8edf-2fbb75be2c8b.png)
+
     - As you can see, each individual (x-axis) is highly correlated with one souporcell cluster (y-axis). Double check that this is true for all of your pools as well.
     - The final key used for assigning individuals to clusters is also in this directory: `Genotype_ID_key.txt`. Here are the contents of this file for this pool:
 
       | Genotype_ID |	Cluster_ID	| Correlation |
       |-------------|:---------------:|:-----------:|
-      | 682_683	| 7	| 0.9163030121224692 |
-      | 683_684	| 4	| 0.9265455147316569 |
-      | 684_685 |	9	| 0.9107843275967489 |
-      | 685_686	| 11	| 0.9284317392716154 |
-      | 686_687	| 1	| 0.9219102164266239 |
-      | 687_688	| 2	| 0.9246182763295034 |
-      | 688_689	| 10	| 0.9348958226290542 |
-      | 689_690	| 5	| 0.939624737838483 |
-      | 690_691	| 0	| 0.9340365996245479 |
-      | 691_692	| 8	| 0.9330716692194011 |
-      | 692_693	| 3	| 0.9293909880756412 |
-      | 693_694	| 6	| 0.9145568800079141 |
+      | 113_113 |3     |  0.9348012632264568|
+      |349_350 |2     |  0.9417452138320714|
+      |352_353 |5     |  0.9373211752184873|
+      |39_39   |13    |  0.9287080212127417|
+      |40_40   |11    |  0.92255735671204|
+      |41_41   |9     |  0.9247177216756595|
+      |42_42   |1     |  0.93031509740497|
+      |43_43   |8     |  0.9452410331923875|
+      |465_466 |7     |  0.9231136486662362|
+      |596_597 |4     |  0.9207862818303282|
+      |597_598 |12    |  0.9352949932462498|
+      |632_633 |10    |  0.913163676189583|
+      |633_634 |6     |  0.9166092993097202|
+      |660_661 |0     |  0.9359090212760529|
 
     - This file will be used to substitute the souporcell cluster IDs with the individual IDs
 
@@ -501,7 +505,7 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
 1. Next, let's see how many cells were classified as "singlet" and assigned to each individual and how many were classified as "doublets" or "unassigned". You will find a barplot of this data in the `CombinedResults` folder in each Pool directory labeled `DropletType_Assignment_BarPlot.png`. These are the final assignments for each droplet after intersecting the results from all of the softwares.
 
     <p align="left">
-      <img width="700" height="700" src="https://user-images.githubusercontent.com/44268007/89270364-652ca400-d67a-11ea-91e0-ef8bfff7b8a6.png">
+      <img width="700" src="https://user-images.githubusercontent.com/44268007/104514687-92c24400-5641-11eb-9c52-8771006d9f6f.png">
     </p>
 
     - As you can see, for this intersectional method, we identified ~4,000 doublets and ~1,000 singlets per individual. The doublet rate is a bit higher than anticipated (20% instead of 16%) but we wanted to be more conservative with singlet selection for this consortium to remove noise for cell classification (working group 2) and eQTL detection (working group 3). 
@@ -556,6 +560,11 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
        - percent.mt: Percent of genes that are mitochondrial per droplet
        - percent.rb: Percent of genes that are ribosomal per droplet
 A number of QC figures of the singlet droplets have also been produced. These can be used to discuss possible QC thresholds with the WG1 and before final QC filtering. Let's move to the [QC Filtering Page](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering) to discuss the figures produced and next next steps for additional QC filtering.
+
+
+# Quick Run
+
+
 
 # Common Errors and How to Fix Them
 1. **I am getting an error that says that the file doesn't exist but when I type `ll /path/to/file`, it is there.**
