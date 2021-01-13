@@ -216,14 +216,16 @@ Ideally you would just run the pipeline and it would output all of those results
     ```
     - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory
     ```bash
-    LOG=/path/to/cluster/log/outputs
+    LOG=/path/to/cluster/log_dir
     mkdir -p $LOG
     ```
 
 
 ## Phase 1
 
-Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). We will use the full test dataset described at the beginning. If you decide to also use this dataset, your results should be similar to what is presented here.
+Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). For the example, we will use the full test dataset described at the beginning. If you decide to also use this dataset, your results should be similar to what is presented here.
+
+If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html), you can skip to the [Quick Run](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#quick-run) section that will have far less details than this section.
 
 1. First let's do a "dry run".  This will allow [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to check all our files and tell us which jobs it will run:
 
@@ -563,7 +565,116 @@ A number of QC figures of the singlet droplets have also been produced. These ca
 
 
 # Quick Run
+You will need to run the snakemake pipeline three times (which enables some manual user input that is required). We don't recommend running this pipeline locally because because it will require many parallel jobs, some of which could use upwards of 250GB of memory. 
 
+1. Run the snakemake pipeline (change the qsub command based on your system and preferences)
+    ```bash
+    nohup \
+      snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
+    ```
+
+1. Once those jobs have finished, run the snakemake pipeline again (change the qsub command based on your system and preferences)
+    ```bash
+    nohup \
+      snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
+    ```
+
+1. Now comes the manual part of the pipeline. Let's start with the DoubletDetection output. Take a look at the "convergence_test.pdf" in the DoubletDetection folder in each Pool directory. Ideally, the doublet number predicted should converge toward a common number with each iteration similar to the figure below:
+
+    <img width="500" src="https://user-images.githubusercontent.com/44268007/104434976-ccf8fa80-55db-11eb-9f30-00f71e4592d4.png">
+    
+    - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. For this example, this is what our tsv looks like:
+      |Pool  |  DoubletDetection_PASS_FAIL |
+      |:-----|:----------------------------|
+      |test_dataset| |
+
+    - Type "PASS" next to the pools that passed and "FAIL" next to the pools that failed the manual inspection. The pipeline will not proceed until all samples are indicated as "PASS". Since DoubletDetection reached convergence above, we will type "PASS" into the second column of the table:
+      |Pool  |  DoubletDetection_PASS_FAIL |
+      |:-----|:----------------------------|
+      |test_dataset| PASS |
+
+    *** If the number of doublets do not converge, you can go to the [Manual Inspection of DoubletDetection and Scrublet Results](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#manual-inspection-of-doubletdetection-and-scrublet-results) sections to see how to rerun to obtain convergence
+
+1. Next let's check the scrublet results to see if the thresholding was automatically well chosen. Remember that we ran scrublet for each pool with 4 different percentile variable genes: 80, 85, 90 and 95. Take a look at the "doublet_score_histogram.png" in each of the scrublet directories in each of the pool directories. You want to see that the threshold that was automatically selected nicely separates a bimodal distribution of simulated doublets like below:
+
+    ![doublet_score_histogram](https://user-images.githubusercontent.com/44268007/104436850-016db600-55de-11eb-8f75-229338f7bac7.png)
+
+    - In order to identify which scrublet results should be used for downstream analyses, you need to decide which percentile variable gene threshold resulted in the  best simulated doublet bimodal distribution with an effectively set threshold and provide that information in the `outdir/manual_selections/scrublet/scrublet_percentile_manual_selection.tsv` file. For this example, the contents of our `scrublet_percentile_manual_selection.tsv` look like this:
+      |Pool  |  scrublet_Percentile |
+      |:-----|:----------------------------|
+      |test_dataset| |
+
+
+    - Enter the percentile variable gene threshold number that resulted in the best bimodal distribution and effectively selected a threshold for the doublet score into the second column of `scrublet_percentile_manual_selection.tsv`. In our case, the best distribution and threshold selection was for 95th percentile variable genes so we enter the number 95 next to our pool:
+
+      |Pool  |  scrublet_Percentile |
+      |:-----|:----------------------------|
+      |test_dataset| 95 |
+
+    *** If the distribution of the doublet scores do not have two clear peaks, you can go to the [Manual Inspection of DoubletDetection and Scrublet Results](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#manual-inspection-of-doubletdetection-and-scrublet-results) sections to see how to rerun to try and get better doublet calling
+
+1. Once you have completed those manual steps, you can run the snakemake pipeline for the final time (change the qsub command based on your system and preferences)
+    ```bash
+    nohup \
+      snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
+    ```
 
 
 # Common Errors and How to Fix Them
