@@ -1,12 +1,22 @@
 # References 
 
 ## Fasta Reference
+### hg19
+A genome fasta can be obtained from [ENSEMBL](http://asia.ensembl.org/info/data/ftp/index.html). You may have to check for the most current version of the reference.
+
+```
+rsync -av rsync://ftp.ensembl.org/ensembl/pub/grch37/current/fasta/homo_sapiens/dna/Homo_sapiens.GRCh37.dna.chromosome.* .
+
+zcat Homo_sapiens.GRCh37.dna.chromosome.* >> genome.fa
+```
+
+### hg38
 A genome fasta can be obtained from [ENSEMBL](http://asia.ensembl.org/info/data/ftp/index.html).  Following is an example for the most recent release - release 100 - as of 30 July, 2020. You will have to substitute the release number with the most updated release for the most current genome version.
 
 ```
 rsync -av rsync://ftp.ensembl.org/ensembl/pub/release-100/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.chromosome.* .
 
-zcat /share/ScratchGeneral/drenea/References/ENSEMBLfasta/Homo_sapiens.GRCh38.dna.chromosome.* >> genome.fa
+zcat Homo_sapiens.GRCh38.dna.chromosome.* >> genome.fa
 ```
 
 
