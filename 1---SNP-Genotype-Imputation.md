@@ -3,29 +3,126 @@
 - Include information on filtering post-filtering
 
 # Background and Introduction
-In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we want to ensure that all the genotypes have been imputed using the same reference, imputation method and processing steps. The imputed SNP genotypes will also be needed for demultiplexing and doublet removal. To that end, we have put together instructions for processing and imputing SNP genotype data using the [Michigan Imputation Server](https://imputationserver.sph.umich.edu/index.html#!) using the HRC (Version r1.1 2016) reference panel.
+In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we want to ensure that all the genotypes have been imputed using the same reference, imputation method and processing steps. The imputed SNP genotypes will also be needed for demultiplexing and doublet removal. To that end, we have put together instructions for processing and imputing SNP genotype data using the [Sanger Imputation Server](https://imputation.sanger.ac.uk/) using the HRC (Version r1.1 2016) reference panel.
 
 
 # Required Input
-- SNP genotype vcf (on hg38 or hg19)
-- fam file
-  - Important for comparing reported sexes with SNP-genotype predicted sexes
+| Input   | Example Included with Test Data? |
+|:--------|:-------------:|
+| hg19 fasta reference  | No    |
+| Reference genotypes vcf| Yes |
+| Individual fam file | Yes |
+
+## References
+
+### hg19 fasta reference
+
+- An hg19 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
+
+## Data
+### SNP genotype vcf (on hg38 or hg19)
+   - The vcf individual IDs must be familyID_IndividualID (to match the fam file below)
+
+### fam file
+  - This file will be important for comparing reported sexes with SNP-genotype predicted sexes
   - Within-family ID must be the same IDs that are used in the vcf file
-  - Contains following columns white-spaced separated without column names in [plink](https://www.cog-genomics.org/plink2/formats#fam) format
+  - Contains following columns white-spaced separated with column names in [plink](https://www.cog-genomics.org/plink2/formats#fam) format
     - Family ID ('FID')
     - Within-family ID ('IID'; cannot be '0')
     - Within-family ID of father ('0' if father isn't in dataset)
     - Within-family ID of mother ('0' if mother isn't in dataset)
     - Sex code ('1' = male, '2' = female, '0' = unknown)
-    - Phenotype value ('1' = control, '2' = case, '-9'/'0'/non-numeric = missing data if case/control)
+    - Provided_Ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian)
+
+
+
 
 # Required Software
+
+Here is a table listing all the required software to run this pipeline:
+
+| Software   | Requires Additional Set up Steps? |
+|:--------|:-------------:|
+| Singularity Image  | Yes    |
+| Snakemake | No |
+| scipy | No |
+
+
+
+Please see below for additional details on acquiring these software pieces:
+
+1. **Singularity Image**
+    - You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution. To install the singularity bucket with the pipeline:
+      1. Make a directory where you want to house the pipeline 
+      1. Move to the directory that you just make to house the pipeline
+      1. Download the singularity bucket from singularity hub. You will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
+          ```bash
+          singularity pull --bind <absolute_directory_path> --name WG1-pipeline-QC_imputation.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:imputation
+          ```
+          - _**Note:** An additional flag (`--no-home`) may also be required on some HPCs to correctly download the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image_
+      1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
+          ```bash
+          singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_wgpipeline.sif .
+          ```
+          - ***Note:*** the pipeline assumes that the files are in the same directory as the singularity image so it is important that you do not copy them to a different location - follow the instructions above and you shouldn't have any issues
+
+
+1. **Install Snakemake**
+    - You will also need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
+    - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
+
+
+1. **Install scipy**
+    - The pipeline depends on scipy and will need it to be installed. Once snakemake is installed, you can install scipy with `pip install scipy`
+
+
+
+## Preparing to Run the Pipeline
+1. The first step is to copy the PreImputation.yaml from the pipeline directory to a working directory and edit it based on your system, directories and setup
+    - [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) uses the contents of this file for running all the steps of the pipeline
+1. Then you will need to edit the contents of this file to reflect the file locations on your system
+    - This file has all the parameters that you can change for the pipeline. However, most of the parameters shouldn't require editing so we have organized them into 4 main categories:
+      - File locations on your system that require your input (Requires user input)
+
+      ![image](https://user-images.githubusercontent.com/44268007/95427510-67b9bb80-0993-11eb-9924-495d8a91d787.png)
+
+      - Parameters that more often need to be edited but are not required to be changed (Mostly includes the number of threads and amount of memory to use)
+
+      ![image](https://user-images.githubusercontent.com/44268007/95428152-591fd400-0994-11eb-924b-d293e0c96af5.png)
+
+      - Parameters that will need to be changed if manual rerun of the two softwares that require user monitoring is needed (This will be addressed below after identifying what results would require manual reruns of specific pools)
+
+      ![image](https://user-images.githubusercontent.com/44268007/95428153-59b86a80-0994-11eb-9721-ba8ba8383316.png)
+
+      - Parameters that usually do not need to be edited for each of the softwares (default parameters of each of the softwares - these will only need to be changed if the defaults are returning unanticipated results)
+
+      ![image](https://user-images.githubusercontent.com/44268007/95428142-558c4d00-0994-11eb-8dd5-288ece9acdb3.png)
+
+    - Within each of these categories, we also have separated the arguments for each software into separate sections for clarity
+
+1. After you have provided the correct file locations, you are ready to run the pipeline
+
+1. Before running [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html), let's define some variables that will make it easier to run and cleaner.
+    - Let's define a variable, `$SCEQTL_PIPELINE_SNAKEFILE` which is the location of the snakefile which is in the cloned github repository:
+    ```bash
+    SCEQTL_PIPELINE_SNAKEFILE=/path/to/WG1-pipeline-QC/Snakefile
+    ```
+    - Let's also define a variable for the location of the edited configuration yaml:
+    ```bash
+    SCEQTL_PIPELINE_CONFIG=/path/to/edited/sceQTL-Gen_Demultiplex.yaml
+    ```
+    - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory
+    ```bash
+    LOG=/path/to/cluster/log_dir
+    mkdir -p $LOG
+    ```
+
 
 
 # SNP Genotype Preprocessing
 
 
-# Imputing on Michigan Imputation Server
+# Imputing on Sanger Imputation Server
  - If Array build on hg38, use hg38 if arrary build on hg19, indicate hg19
    - If array is on hg38, MIS will liftover to hg19 to match the reference panel
    - The final output will be on hg19 and will need to liftover to hg38 post imputation
