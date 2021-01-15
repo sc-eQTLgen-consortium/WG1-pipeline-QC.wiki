@@ -147,9 +147,9 @@ Please see below for additional details on acquiring these software pieces:
       1. Move to the directory that you just make to house the pipeline
       1. Download the singularity bucket from singularity hub. You will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
-          singularity pull --no-home --bind <absolute_directory_path> --name WG1-pipeline-QC_wgpipeline.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
+          singularity pull --name WG1-pipeline-QC_wgpipeline.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:wgpipeline
           ```
-          - _**Note:** An additional flag (`--no-home`) may also be required on some HPCs to correctly download the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image_
+          - _**Note:** Additional flags may also be required on some HPCs to correctly download the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image: `--no-home --bind <absolute_directory_path>`_
 
       1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
