@@ -20,7 +20,7 @@ In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we wan
 - An hg19 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
 
 ## Data
-_We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below). If you are planning to use that dataset, you can skip below. Or, if you would like to see examples of these files, you can see them from the test dataset.
+_We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below). If you are planning to use that dataset, you can skip below. Or, if you would like to see examples of these files, you can see them from the test dataset._
 ### SNP genotype vcf (on hg38 or hg19)
    - The vcf individual IDs must be familyID_IndividualID (to match the fam file below)
 
@@ -28,7 +28,7 @@ _We have provided a test dataset that can be used to test the pipeline and we ha
   - This file will be important for: 
     - Comparing reported sexes with SNP-genotype predicted sexes
     - Comparing reported ancestries with 1000 Genomes-projected ancestry predictions
-  - Within-family ID must be the same IDs that are used in the vcf file
+  - Within-family ID must be the same IDs that are used in the vcf file and **in the same order in both files**
   - Contains following columns white-spaced separated with column names in [plink](https://www.cog-genomics.org/plink2/formats#fam) format
     - Family ID ('FID')
     - Within-family ID ('IID'; cannot be '0')
@@ -40,11 +40,13 @@ _We have provided a test dataset that can be used to test the pipeline and we ha
   - Here is an example psam file:
     |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry|
     |------|--------|--------|-------|---------|-------------------|
-    | 39   |   39   |   0    |   0   |    2    |   EUR |
-    | 40   |   40   |   0    |   0   |    2    |   EUR |
-    | 41   |   41   |   0    |   0   |    1    |   EUR |
-    | 42   |   42   |   0    |   0   |    2    |   EUR |
-    | 43   |   43   |   0    |   0   |    2    |   EUR |
+    | 113  |   113  |   0  |     0  |     1    |   EUR|
+    |349   |  350  |   0   |    0  |     1   |    EUR|
+    |352  |   353  |   0   |    0   |    2   |    EUR|
+    |39   |   39  |    0  |     0   |    2   |    EUR|
+    |40  |    40  |    0   |    0   |    2   |    EUR|
+    |41  |    41  |    0   |    0   |    1  |     EUR|
+    |42   |   42   |   0   |    0    |   2  |     EUR|
     |...   | ...    | ...    | ...   | ...     | ...   |
 
 
@@ -70,27 +72,29 @@ Please see below for additional details on acquiring these software pieces:
     1. Move to the directory that you just make to house the pipeline
     1. Download the singularity bucket from singularity hub. You will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
-          singularity pull --bind <absolute_directory_path> --name WG1-pipeline-QC_imputation.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:imputation
+          singularity pull --name WG1-pipeline-QC_imputation.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:imputation
           ```
-        - _**Note:** An additional flag (`--no-home`) may also be required on some HPCs to correctly download the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image_
+        - _**Note:** Two additional flags may also be required on some HPCs to correctly download the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image: `--no-home --bind <absolute_directory_path>`_
     1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
-          singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_wgpipeline.sif .
+          singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_imputation.sif .
           ```
-    - If you want to follow along with our test dataset, also run the following to get the test dataset from the image to your local directory:
+        - If you want to follow along with our test dataset, also run the following to get the test dataset from the image to your local directory:
+
           ```
-          singularity run --bind <absolute_directory_path> --app test_dataset WG1-pipeline-QC_wgpipeline.sif .
+          singularity run --bind <absolute_directory_path> --app test_dataset WG1-pipeline-QC_imputation.sif .
+          tar -xzf ImputationTestDataset.tar.gz
           ```
-      - ***Note:*** the pipeline assumes that the files are in the same directory as the singularity image so it is important that you do not copy them to a different location - follow the instructions above and you shouldn't have any issues
+        - ***Note:*** the pipeline assumes that the files are in the same directory as the singularity image so it is important that you do not copy them to a different location - follow the instructions above and you shouldn't have any issues
 
 
 ### Install Snakemake
-    - You will also need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
-    - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
+  - You will also need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
+  - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
 
 
 ### Install scipy
-    - The pipeline depends on scipy and will need it to be installed. Once snakemake is installed, you can install scipy with `pip install scipy`
+  - The pipeline depends on scipy and will need it to be installed. Once snakemake is installed, you can install scipy with `pip install scipy`
 
 
 
@@ -119,7 +123,7 @@ Please see below for additional details on acquiring these software pieces:
     ```
     - Let's also define a variable for the location of the edited configuration yaml:
     ```bash
-    IMPUTATION_CONFIG=/path/to/edited/sceQTL-Gen_Demultiplex.yaml
+    IMPUTATION_CONFIG=/path/to/edited/PreImputation.yaml
     ```
     - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory
     ```bash
@@ -127,8 +131,78 @@ Please see below for additional details on acquiring these software pieces:
     mkdir -p $LOG
     ```
 
-##
+## Running the Pipeline - Phase 1
+Now we have all the pieces that we need to run the pipeline. This [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) pipeline is built to run all the SNP genotype imputation pre-processing steps that are necessary to prepare for imputing the SNP genotypes on the [Sanger Imputation Server](https://imputation.sanger.ac.uk/). However, there is one step that needs user input on potential discrepancies between recorded sexes and ancestries compared to the SNP-predicted sexes and ancestries. Therefore, we will have to submit the pipeline twice after obtaining individual input. So let's start get started.
 
+This example will use the test dataset that was provided with the Singularity image so your results should be the same if you are using the same dataset.
+
+1. First, let's do a "dry run" to identify what jobs will be run:
+      ```bash
+      snakemake \
+          --snakefile $IMPUTATION_SNAKEFILE \
+          --configfile $IMPUTATION_CONFIG \
+          --dryrun \
+          --reason
+      ```
+    - The result should show you all the jobs that snakemake will run:
+
+        <img width="350" alt="Screen Shot 2021-01-19 at 10 24 18 pm" src="https://user-images.githubusercontent.com/44268007/105031581-6d03c780-5aa5-11eb-8f22-a83e186066aa.png">
+
+1. Next we can check how each of these jobs relates to one another:
+    ```bash
+    snakemake \                                                       
+        --snakefile $IMPUTATION_SNAKEFILE \                      
+        --configfile $IMPUTATION_CONFIG \                        
+        --dag | \                                                     
+        dot -Tsvg \                                                   
+            > dag1.svg 
+    ```
+
+    - The resulting image will be saved to your current directory:
+
+        <img width="300" src="https://user-images.githubusercontent.com/44268007/105032653-f798f680-5aa6-11eb-90fc-c6ee43b6848c.png">
+
+1. Next, let's run those jobs:
+    ```bash
+    nohup \
+      snakemake \
+        --snakefile $IMPUTATION_SNAKEFILE \
+        --configfile $IMPUTATION_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
+    ```
+
+    - These first 10 steps shouldn't take too long to run. For our example dataset with 15 individuals, it should take about 8 minutes.
+
+1. So far we ran a few QC steps and checked to see if the user reported information matches the SNP-based predictions for sex and ancestry.
+Let's take a look at the files that would report if there were any discrepancies. These will be located in the `pca_sex_checks` directory:
+    - The `ancestry_update_remove.tsv` file will contain any potential discrepancies between the reported and SNP-predicted ancestry
+    - The `check_sex_update_remove.tsv` file will contain any potential discrepancies between the reported and the SNP-predicted sex
+    - If there are any individuals in either of these files, you will have to decide whether to `UPDATE`,`REMOVE`, or `KEEP`, the individual and the predicted assignment.
+        - `UPDATE` will update the assignment to the SNP-predicted assignment
+        - `REMOVE` will remove the individual from downstream analysis
+        - `KEEP` will keep the original manual reported assignment
+    - There will also be a figure demonstrating where each of the individuals from your vcf file sits within the 1000G reference PCA space
+    - Our `ancestry_update_remove.tsv` file has one individual with non-matching information with an empty field for our decision to be entered:
+
+        |#FID  |  IID   |  PAT |    MAT   |  SEX   |  Provided_Ancestry   |    PCA_Assignment | UPDATE/REMOVE/KEEP|
+        |---|----------|------|----------|--------|----------------------|-------------------|-------------------|
+        | 349  |   350  |   0  |     0    |   1    |   SAS   |  EUR|
 
 
 # Imputing on Sanger Imputation Server
