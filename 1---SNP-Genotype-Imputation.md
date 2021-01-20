@@ -189,6 +189,7 @@ This example will use the test dataset that was provided with the Singularity im
 
     - These first 10 steps shouldn't take too long to run. For our example dataset with 15 individuals, it should take about 8 minutes.
 
+## Running the Pipeline - Manual Selections
 1. So far we ran a few QC steps and checked to see if the user reported information matches the SNP-based predictions for sex and ancestry.
 Let's take a look at the files that would report if there were any discrepancies. These will be located in the `pca_sex_checks` directory:
     - The `ancestry_update_remove.tsv` file will contain any potential discrepancies between the reported and SNP-predicted ancestry
@@ -197,32 +198,167 @@ Let's take a look at the files that would report if there were any discrepancies
         - `UPDATE` will update the assignment to the SNP-predicted assignment
         - `REMOVE` will remove the individual from downstream analysis
         - `KEEP` will keep the original manual reported assignment
-    - There will also be a figure demonstrating where each of the individuals from your vcf file sits within the 1000G reference PCA space
-    - Our `ancestry_update_remove.tsv` file has one individual with non-matching information with an empty field for our decision to be entered:
+    - Our `check_sex_update_remove.tsv` file has one individual with non-matching information - we provided that the individuals sex was male (1) but the SNP-based prediction was female (2):
+        |#FID  |  IID   |  PEDSEX | SNPSEX | STATUS | F   |    UPDATE/REMOVE/KEEP|
+        |---|----------|------|----------|--------|----------------------|-------------------|
+        |113  |   113   |  2   |    1    |   PROBLEM |0.9736| |
+    - Our `ancestry_update_remove.tsv` file has one individual with non-matching information - we provided that the individuals ancestry was South Asian (SAS) and the SNP-predicted ancestry was European (EUR). There is also an empty field for our decision to be entered:
 
         |#FID  |  IID   |  PAT |    MAT   |  SEX   |  Provided_Ancestry   |    PCA_Assignment | UPDATE/REMOVE/KEEP|
         |---|----------|------|----------|--------|----------------------|-------------------|-------------------|
         | 349  |   350  |   0  |     0    |   1    |   SAS   |  EUR|
 
+    - There is also be a figure that demonstrates where each of the individuals from the vcf file sits within the 1000G reference PCA space. The left panel has all the individuals from the 1000G reference colored by ancestry, the middle panel has the individuals from our dataset colored by the predicted ancestry and the right panel has the individuals from our dataset colored by whether the provided and predicted ancestries match:
+        ![Ancestry_PCAs](https://user-images.githubusercontent.com/44268007/105093939-6734d300-5af3-11eb-8a9f-d51d6a8f5f10.png)
+        - We can see the one individual who was recorded as SAS but was predicted to be from EUR ancestry colored in maroon on the right panel. This figure should help when making decisions about the individuals where the provided and SNP-based ancestries do not match
+    - Upon double checking our records and based on the PCA, we can see that both of our manual inputs were incorrectly entered so we will decide to `UPDATE` both records:
+        - Our `check_sex_update_remove.tsv` file:
 
-# Imputing on Sanger Imputation Server
- - If Array build on hg38, use hg38 if arrary build on hg19, indicate hg19
-   - If array is on hg38, MIS will liftover to hg19 to match the reference panel
-   - The final output will be on hg19 and will need to liftover to hg38 post imputation
+            |#FID  |  IID   |  PEDSEX | SNPSEX | STATUS | F   |    UPDATE/REMOVE/KEEP|
+            |---|----------|------|----------|--------|----------------------|-------------------|
+            |113  |   113   |  2   |    1    |   PROBLEM |0.9736| UPDATE|
 
-# Quality Control Post Imputation
+        - Our `ancestry_update_remove.tsv` file:
+
+             |#FID  |  IID   |  PAT |    MAT   |  SEX   |  Provided_Ancestry   |    PCA_Assignment | UPDATE/REMOVE/KEEP|
+             |---|----------|------|----------|--------|----------------------|-------------------|-------------------|
+             | 349  |   350  |   0  |     0    |   1    |   SAS   |  EUR| UPDATE |
+
+
+## Running the Pipeline - Updating sex and ancestry
+1. Now that we have provided the manual information that is required, we can run the steps to update our sex and ancestries based on our decisions. Let's first take a look at the additional steps that will be run:
+      ```bash
+      snakemake \
+          --snakefile $IMPUTATION_SNAKEFILE \
+          --configfile $IMPUTATION_CONFIG \
+          --dryrun \
+          --reason
+      ```
+    - The result should show you all the jobs that snakemake will run:
+
+        <img width="350" alt="Screen Shot 2021-01-20 at 8 06 46 am" src="https://user-images.githubusercontent.com/44268007/105096071-7c5f3100-5af6-11eb-972a-02541d2280ed.png">
+
+1. Let's also take a look at how those new jobs fit in with the steps that we already ran:
+    ```bash
+    snakemake \                                                       
+        --snakefile $IMPUTATION_SNAKEFILE \                      
+        --configfile $IMPUTATION_CONFIG \                        
+        --dag | \                                                     
+        dot -Tsvg \                                                   
+            > dag2.svg 
+    ```
+
+    - The resulting image will show jobs that are completed in dashed lines and those that still need to be run in solid lines. This will be saved to your current directory:
+
+    <img width="350"  src="https://user-images.githubusercontent.com/44268007/105097520-a31e6700-5af8-11eb-8c81-ae5c0b73c8be.png">
+
+
+1. Next, let's run those two new jobs:
+    ```bash
+    nohup \
+      snakemake \
+        --snakefile $IMPUTATION_SNAKEFILE \
+        --configfile $IMPUTATION_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
+    ```
+
+    - This step should be quite quick - should only take 2 minutes for the test dataset and not much longer for larger datasets
+
+## Running the Pipeline - Final QC and vcf production
+1. Alright, now it is time to run the remaining jobs which will do all the remaining QC steps and also produce a vcf that is ready to submit to the [Sanger Imputation Server](https://imputation.sanger.ac.uk/). Let's take a look at the remaining jobs to be run:
+      ```bash
+      snakemake \
+          --snakefile $IMPUTATION_SNAKEFILE \
+          --configfile $IMPUTATION_CONFIG \
+          --dryrun \
+          --reason
+      ```
+    ![Screen Shot 2021-01-20 at 10 46 56 am](https://user-images.githubusercontent.com/44268007/105109632-d965e180-5b0c-11eb-9068-a2dd9acf3135.png)
+
+1. Let's take a look at how all of those jobs relate to one another:
+    ```bash
+    snakemake \                                                       
+        --snakefile $IMPUTATION_SNAKEFILE \                      
+        --configfile $IMPUTATION_CONFIG \                        
+        --dag | \                                                     
+        dot -Tsvg \                                                   
+            > dag3.svg 
+    ```
+    - The result from this is quite complicated because it includes each job for each chromosome so we won't show it here but you can take a look at it if you're interested: https://user-images.githubusercontent.com/44268007/105111393-b806f480-5b10-11eb-8c53-6a548f41cc44.png
+
+1. Ok, let's run those jobs now:
+    ```bash
+    nohup \
+      snakemake \
+        --snakefile $IMPUTATION_SNAKEFILE \
+        --configfile $IMPUTATION_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
+    ```
+    - At the end of running these jobs, you should have a number of new directories with each of the QC steps. The final vcf for the [Sanger Imputation Server](https://imputation.sanger.ac.uk/) will be in `results_dir/vcf/files4submission/`. You should have three files in this directory:
+        - `individual_sexes.tsv`: file containing the sexes of each individual which are necessary for X chromosome imputation
+        - `QC_filtered_sorted_chr_updated.vcf.gz`: vcf containing QC filtered genotypes for all individuals
+        - `QC_filtered_sorted_chr_updated.vcf.gz.csi`: index for the vcf
+
+
+# Imputing on [Sanger Imputation Server](https://imputation.sanger.ac.uk/)
+The instructions for preparing to run on the [Sanger Imputation Server](https://imputation.sanger.ac.uk/) are available [here](https://imputation.sanger.ac.uk/?instructions=1) but we have step-by-step instructions here as well:
+1. First, you will have to make an account on [globus](https://www.globus.org/) if you don't already have one.
+1. Next, navigate to the Sanger Imputation Server [homepage](https://imputation.sanger.ac.uk/) and fill out the form under the **Ready to start?** header to request a private end point 
+    - For the reference panel, select "Haplotype Reference Consortium (r1.1)"
+    - For the pipeline, select "pre-phase with EAGLE2 and impute"
+1. Once you receive the email from globus with details about the point sharing, click on the "Use this URL to access the share:" link
+1. Click on the Transfer or Sync to... option on the right panel
+    - In the upper right hand "Endpoint", search for your institution. If your institution does not have a globus account, you can make a personal account by following the instructions [here](https://www.globus.org/globus-connect-personal)
+    - If you are using a personal account, click on the "Your Collections" tab and select the collection that you created
+    - Navigate to your `files4submission` files and select the files and click start to start the transfer
+    - If the upload is successful, you will receive an email that tells you it was successfully uploaded
+1. Once you receive the email that states the successful upload, click on the link in the email to confirm the successful upload
+1. Your data will start to be imputed and should be done in about 24 hours
+
 
 
 # Filtering for Demultiplexing and Doublet Removal
-The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input) step requires a SNP genotype vcf that has been filtered for SNPs with minor allele frequency (MAF) >= 0.05 and SNPs that overlap known exon locations.
-* A bed file containing exons can be obtained from UCSC or another resource. Instructions for getting the bed from UCSC are in the [Additional Resources](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#exon-locations-bed) tab
-* bcftools can be used to filter based on the above criteria:
+The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input) step requires a SNP genotype vcf that has been filtered for SNPs with minor allele frequency (MAF) >= 0.05, R^2 >= 0.3 and that overlap known exon locations.
+- A bed file containing exons can be obtained from UCSC or another resource. Instructions for getting the bed from UCSC are in the [Additional Resources](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#exon-locations-bed) tab
+- bcftools and vcftools can be used to filter based on the above criteria:
 
 
     ```bash
-    ##### Filter the Imputed SNP Genotype by Minor Allele Frequency (MAF) #####
+    ##### Filter the Imputed SNP Genotype by Minor Allele Frequency (MAF) and SNP R2 #####
     bcftools filter \
-        --include 'MAF>=0.05' \               ## Filter by SNPs that have MAF >= 0.05
+        --include 'MAF>=0.05 & R2>=0.3' \               ## Filter by SNPs that have MAF >= 0.05
         -O v \                                ## Output a vcf
         --output MAF0.05.vcf input.vcf.gz     ## Output a file named "MAF0.05.vcf" and use "input.vcf.gz" as the input file
 
