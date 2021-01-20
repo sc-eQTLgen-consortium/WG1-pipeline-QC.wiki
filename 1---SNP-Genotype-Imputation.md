@@ -346,32 +346,49 @@ The instructions for preparing to run on the [Sanger Imputation Server](https://
     - If the upload is successful, you will receive an email that tells you it was successfully uploaded
 1. Once you receive the email that states the successful upload, click on the link in the email to confirm the successful upload
 1. Your data will start to be imputed and should be done in about 24 hours
+1. Download the results from the server when you receive an email that it has completed
 
 
 
 # Filtering for Demultiplexing and Doublet Removal
-The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input) step requires a SNP genotype vcf that has been filtered for SNPs with minor allele frequency (MAF) >= 0.05, R^2 >= 0.3 and that overlap known exon locations.
+The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input) step requires a SNP genotype vcf that has been filtered for SNPs with minor allele frequency (MAF) >= 0.05, INFO >= 0.4 and that overlap known exon locations.
 - A bed file containing exons can be obtained from UCSC or another resource. Instructions for getting the bed from UCSC are in the [Additional Resources](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#exon-locations-bed) tab
-- bcftools and vcftools can be used to filter based on the above criteria:
+- bcftools and vcftools can be used to combine and filter the results
 
-
+1. First, we need to combine all the vcf.gz files into a single file. We can do this with `bcftools concat`. We have built both bcftools and vcftools into the singularity image used for the pipeline so you can either use bcftools from the image or use a local version of the software. Assuming you want to use it from the singularity image, your code to combine all the files into one would be:
     ```bash
-    ##### Filter the Imputed SNP Genotype by Minor Allele Frequency (MAF) and SNP R2 #####
-    bcftools filter \
-        --include 'MAF>=0.05 & R2>=0.3' \               ## Filter by SNPs that have MAF >= 0.05
-        -O v \                                ## Output a vcf
-        --output MAF0.05.vcf input.vcf.gz     ## Output a file named "MAF0.05.vcf" and use "input.vcf.gz" as the input file
+    DIR=/path/to/imputation/results/directory
+    SIF=/path/to/WG1-pipeline-QC_imputation.sif
+    BIND_PATH=/path/to/parent/directory/of/all/files
+    
+    files=`ls $DIR/*.vcf.gz`
 
-    vcftools \
-         --vcf MAF0.05.vcf \                  ## Use the vcf filtered in the last step as the input for exon 
-         --max-alleles 2 \                    ## Use just locations that have 2 alleles
-         --remove-indels \                    ## Keep just SNPs, no indels
-         --bed exons_locations.bed \          ## bed file with exon locations 
-         --recode \                           ## Write out a new file that has been filtered with the indicated parameters
-         --recode-INFO-all \                  ## Keep all of the INFO fields from the original vcf
-         --out MAF0.05.ExonFiltered.vcf       ## Output filename
+    singularity exec --bind $BIND_PATH $SIF bcftools concat -Oz $files > 
+    ```
 
-    java -jar picard.jar SortVcf \
-      I=$DIR/MergedAutosomesFilteredGenes.recode.MAF0.05_4reorder.vcf \
-      O=$DIR/MergedAutosomesFilteredGenes.recode.MAF0.05_Reordered.vcf
+1. Great, now all our imputed data is in a single file so we can next filter for MAF and INFO scores from IMPUTE2 with bcftools as well:
+    ```bash
+    ##### Filter the Imputed SNP Genotype by Minor Allele Frequency (MAF) and INFO scores #####
+    singularity exec --bind $BIND_PATH $SIF bcftools filter \
+        --include 'MAF>=0.05 & INFO>=0.4' \
+        -O v \
+        --output $DIR/Merged_Imputed_INFO_0.4_MAF0.05.vcf $DIR/Merged_Imputed.vcf.gz
+    ```
+
+1. Finally, we can  filter by locations that overlap exons and remove indels and then sort the vcf
+    ```bash
+    BED=/path/to/exon_locations.bed
+
+    singularity exec --bind $BIND_PATH $SIF vcftools \
+         --vcf $DIR/Merged_Imputed_INFO_0.4_MAF0.05.vcf \
+         --max-alleles 2 \
+         --remove-indels \
+         --bed $BED \
+         --recode \
+         --recode-INFO-all \
+         --out $DIR/Merged_Imputed_INFO_0.4_MAF0.05ExonFiltered.vcf
+
+    singularity exec --bind $BIND_PATH $SIF java -jar /opt/picard/build/libs/picard.jar SortVcf \
+        I=$DIR/Merged_Imputed_INFO_0.4_MAF0.05ExonFiltered.recode.vcf \
+        O=$DIR/Merged_Imputed_INFO_0.4_MAF0.05ExonFiltered_Reordered.vcf
     ```
