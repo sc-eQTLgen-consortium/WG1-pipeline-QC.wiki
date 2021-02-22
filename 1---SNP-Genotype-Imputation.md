@@ -99,6 +99,12 @@ Please see below for additional details on acquiring these software pieces:
 
 
 # SNP Genotype Preprocessing
+Here's an outline of the general steps that will be taken by this pipeline:
+
+<img width="400" alt="dag3_minimized_readable_pipeline" src="https://user-images.githubusercontent.com/44268007/108648145-69cb8380-750a-11eb-9e1f-62736c76f2d1.png">
+
+
+
 
 ## Preparing to Run the Pipeline
 1. The first step is to copy the PreImputation.yaml from the pipeline directory to a working directory and edit it based on your system, directories and setup
