@@ -29,7 +29,7 @@ _We have provided a test dataset that can be used to test the pipeline and we ha
     - Comparing reported sexes with SNP-genotype predicted sexes
     - Comparing reported ancestries with 1000 Genomes-projected ancestry predictions
   - Within-family ID must be the same IDs that are used in the vcf file and **in the same order in both files**
-  - Contains following columns white-spaced separated with column names in [plink](https://www.cog-genomics.org/plink2/formats#fam) format
+  - Contains following columns white-spaced separated with column names in [plink](https://www.cog-genomics.org/plink/2.0/formats#psam) format
     - Family ID ('FID')
     - Within-family ID ('IID'; cannot be '0')
     - Within-family ID of father ('0' if father isn't in dataset)
