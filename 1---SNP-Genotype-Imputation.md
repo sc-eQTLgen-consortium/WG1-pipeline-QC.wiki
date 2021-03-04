@@ -123,7 +123,7 @@ Here's an outline of the general steps that will be taken by this pipeline:
 1. After you have provided the correct file locations, you are ready to run the pipeline
 
 1. Before running [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html), let's define some variables that will make it easier to run and cleaner.
-    - Let's define a variable, `$IMPUTATION_SNAKEFILE` which is the location of the snakefile which is in the cloned github repository:
+    - Let's define a variable, `$IMPUTATION_SNAKEFILE` which is the location of the snakefile which is in the cloned github repository. hange the path based on where the file is on your system:
     ```bash
     IMPUTATION_SNAKEFILE=/path/to/WG1-pipeline-QC/Snakefile
     ```
@@ -131,7 +131,7 @@ Here's an outline of the general steps that will be taken by this pipeline:
     ```bash
     IMPUTATION_CONFIG=/path/to/edited/PreImputation.yaml
     ```
-    - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory. Change the path based on where the file is on your system:
+    - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory. Change the path based on where you want log files to be written.
     ```bash
     LOG=/path/to/cluster/log_dir
     mkdir -p $LOG
