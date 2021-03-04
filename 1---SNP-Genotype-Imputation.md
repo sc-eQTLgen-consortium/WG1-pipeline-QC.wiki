@@ -127,11 +127,11 @@ Here's an outline of the general steps that will be taken by this pipeline:
     ```bash
     IMPUTATION_SNAKEFILE=/path/to/WG1-pipeline-QC/Snakefile
     ```
-    - Let's also define a variable for the location of the edited configuration yaml:
+    - Let's also define a variable for the location of the edited configuration yaml. Change the path based on where the file is on your system:
     ```bash
     IMPUTATION_CONFIG=/path/to/edited/PreImputation.yaml
     ```
-    - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory
+    - Finally, let's define a location that we would like to keep the cluster log outputs and make the directory. Change the path based on where the file is on your system:
     ```bash
     LOG=/path/to/cluster/log_dir
     mkdir -p $LOG
