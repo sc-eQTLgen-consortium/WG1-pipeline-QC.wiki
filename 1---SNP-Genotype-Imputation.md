@@ -93,15 +93,15 @@ You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/gettin
 
 To use make a conda environment from this yaml, you can run:
 
-    ```bash
-    conda env create -f snakemake.yaml
-    ```
+```bash
+conda env create -f snakemake.yaml
+```
 
 Then, to activate this environment, run:
 
-    ```bash
-    conda activate snakemake
-    ```
+```bash
+conda activate snakemake
+```
 
 
 If you would prefer to install snakemake and scipy yourself, you can follow the instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and then install scipy with `pip install scipy`
