@@ -233,6 +233,7 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
           --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
           --configfile $SCEQTL_PIPELINE_CONFIG \
           --dryrun \
+          --cores 1 \
           --reason
       ```
 
@@ -300,6 +301,7 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
           --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
           --configfile $SCEQTL_PIPELINE_CONFIG \
           --dryrun \
+          --cores N \
           --reason
       ```
     - Here is the output for the dry run with one pool:
@@ -421,6 +423,7 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
           --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
           --configfile $SCEQTL_PIPELINE_CONFIG \
           --dryrun \
+          --cores 1 \
           --reason
       ```
     - Here is the output for the dry run with one pool:
