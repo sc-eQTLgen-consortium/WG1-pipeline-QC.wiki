@@ -166,7 +166,7 @@ Please see below for additional details on acquiring these software pieces:
 
 
 1. **Snakemake**
-    You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and scipy to run the pipeline. You can either install these yourself or use a conda environment that we have prepared with all the requirements. The conda environment yaml (`snakemake.yaml`) should have been copied into your local directory when you set up the singularity image above.
+    You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and scipy to run the pipeline. You can either use a conda environment that we have prepared with all the requirements (recommended) or install these yourself. The conda environment yaml (`snakemake.yaml`) should have been copied into your local directory when you set up the singularity image above.
 
     To make a conda environment from this yaml, you can run:
 
