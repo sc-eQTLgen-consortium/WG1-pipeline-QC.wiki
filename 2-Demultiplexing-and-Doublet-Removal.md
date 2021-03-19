@@ -153,10 +153,7 @@ Please see below for additional details on acquiring these software pieces:
 
       1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
-          singularity run --bind <absolute_directory_path> --app snakefile WG1-pipeline-QC_wgpipeline.sif .
-          singularity run --bind <absolute_directory_path> --app mods WG1-pipeline-QC_wgpipeline.sif .
-          singularity run --bind <absolute_directory_path> --app yaml WG1-pipeline-QC_wgpipeline.sif .
-          singularity run --bind <absolute_directory_path> --app includes WG1-pipeline-QC_wgpipeline.sif .
+          singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_wgpipeline.sif .
           ```
           - If you want to use the smaller test dataset to test the pipeline and installation, please also run:
             ```bash
