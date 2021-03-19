@@ -89,12 +89,22 @@ Please see below for additional details on acquiring these software pieces:
 
 
 ### Install Snakemake
-  - You will also need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
-  - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
+You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and scipy to run the pipeline. You can either install these yourself or use a conda environment that we have prepared with all the requirements. The conda environment yaml (`snakemake.yaml`) should have been copied into your local directory when you set up the singularity image above.
+
+To use make a conda environment from this yaml, you can run:
+
+    ```bash
+    conda env create -f snakemake.yaml
+    ```
+
+Then, to activate this environment, run:
+
+    ```bash
+    conda activate snakemake
+    ```
 
 
-### Install scipy
-  - The pipeline depends on scipy and will need it to be installed. Once snakemake is installed, you can install scipy with `pip install scipy`
+If you would prefer to install snakemake and scipy yourself, you can follow the instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and then install scipy with `pip install scipy`
 
 
 
