@@ -148,6 +148,7 @@ This example will use the test dataset that was provided with the Singularity im
           --snakefile $IMPUTATION_SNAKEFILE \
           --configfile $IMPUTATION_CONFIG \
           --dryrun \
+          --cores 1 \
           --reason
       ```
     - The result should show you all the jobs that snakemake will run:
@@ -238,6 +239,7 @@ Let's take a look at the files that would report if there were any discrepancies
           --snakefile $IMPUTATION_SNAKEFILE \
           --configfile $IMPUTATION_CONFIG \
           --dryrun \
+          --cores 1 \
           --reason
       ```
     - The result should show you all the jobs that snakemake will run:
@@ -293,6 +295,7 @@ Let's take a look at the files that would report if there were any discrepancies
           --snakefile $IMPUTATION_SNAKEFILE \
           --configfile $IMPUTATION_CONFIG \
           --dryrun \
+          --cores 1 \
           --reason
       ```
     ![Screen Shot 2021-01-20 at 10 46 56 am](https://user-images.githubusercontent.com/44268007/105109632-d965e180-5b0c-11eb-9068-a2dd9acf3135.png)
