@@ -164,12 +164,24 @@ Please see below for additional details on acquiring these software pieces:
           - This should copy all the files from the singularity bucket that are needed to run the pipeline to the current directory
           - ***Note:*** the pipeline assumes that the files are in the same directory as the singularity image so it is important that you do not copy them to a different location - follow the instructions above and you shouldn't have any issues
 
-1. **Install Snakemake**
-    - You will also need to install [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). This pipeline was built with v5.14.0 but should be compatible with most [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) versions.
-    - Instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) can be found on their [website](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html)
 
-1. **Install scipy**
-    - The pipeline depends on scipy and will need it to be installed. Once snakemake is installed, you can install scipy with `pip install scipy`
+### Install Snakemake
+You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and scipy to run the pipeline. You can either install these yourself or use a conda environment that we have prepared with all the requirements. The conda environment yaml (`snakemake.yaml`) should have been copied into your local directory when you set up the singularity image above.
+
+To use make a conda environment from this yaml, you can run:
+
+    ```bash
+    conda env create -f snakemake.yaml
+    ```
+
+Then, to activate this environment, run:
+
+    ```bash
+    conda activate snakemake
+    ```
+
+
+If you would prefer to install snakemake and scipy yourself, you can follow the instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and then install scipy with `pip install scipy`
 
 
 
