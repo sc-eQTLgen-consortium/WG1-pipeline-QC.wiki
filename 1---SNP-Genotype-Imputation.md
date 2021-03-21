@@ -20,7 +20,9 @@ In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we wan
 - An hg19 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
 
 ## Data
-_We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below). If you are planning to use that dataset, you can skip below. Or, if you would like to see examples of these files, you can see them from the test dataset._
+_We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below). If you are planning to use that dataset, you can skip to the [Required Input](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation/_edit#required-software) section. A subset version of this data is available in the singularity image (downloaded below) but if you want the complete dataset (~40Gb gzipped file), you can download it using `wget https://www.dropbox.com/s/b8renyh1jtwykmp/TestData4PipelineFull.tar.gz`_
+
+_If you are using your own dataset, you will need to make sure you have all the following files in the correct formats. If you would like to see examples of these files, you can see them from the test dataset._
 ### SNP genotype vcf (on hg38 or hg19)
    - The vcf individual IDs must be familyID_IndividualID (to match the fam file below)
 
@@ -55,11 +57,11 @@ _We have provided a test dataset that can be used to test the pipeline and we ha
 
 Here is a table listing all the required software to run this pipeline:
 
-| Software   | Requires Additional Set up Steps? |
-|:--------|:-------------:|
-| Singularity Image  | Yes    |
-| Snakemake | No |
-| scipy | No |
+| Software   |
+|:--------|
+| Singularity Image  |
+| Snakemake |
+| scipy | 
 
 
 
@@ -74,7 +76,8 @@ Please see below for additional details on acquiring these software pieces:
           ```bash
           singularity pull --name WG1-pipeline-QC_imputation.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:imputation
           ```
-        - _**Note:** Two additional flags may also be required on some HPCs to correctly download the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image: `--no-home --bind <absolute_directory_path>`_
+        - **Note:** Most HPCs have the cache directory set to the home directory for singularity downloads. However, this directory can be often have small data space allowances depending on the HPC. Therefore, you may need to provide a different cache directory for your `singularity pull` command which can be done by setting the `SINGULARITY_CACHEDIR` variable to your directory of choice before running `singularity pull` or by disabling cache directories entirely by setting `SINGULARITY_DISABLE_CACHE=True`
+        - **Note:** Two additional flags may also be required on some HPCs to correctly download the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image: `--no-home --bind <absolute_directory_path>`
     1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
           singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_imputation.sif .
@@ -203,7 +206,7 @@ This example will use the test dataset that was provided with the Singularity im
             -V" \
       > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
-
+    - *** Keep in mind that you may need to change the cluster command dependent on your job submission platform. This would be. the job submission command for an SGE cluster. ***
     - These first 10 steps shouldn't take too long to run. For our example dataset with 15 individuals, it should take about 8 minutes.
 
 ## Running the Pipeline - Manual Selections
