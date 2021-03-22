@@ -127,7 +127,7 @@ Here's an outline of the general steps that will be taken by this pipeline:
     - This file has all the parameters that you can change for the pipeline. However, most of the parameters shouldn't require editing so we have organized them into 2 main categories:
       - File locations on your system that require your input (Requires user input)
 
-      <img width="1255" alt="Screen Shot 2021-01-15 at 7 52 10 am" src="https://user-images.githubusercontent.com/44268007/104650842-bdc29b80-5706-11eb-8d36-727f55c7381b.png">
+      <img width="1255" alt="Screen Shot 2021-01-15 at 7 52 10 am" src="https://user-images.githubusercontent.com/44268007/111925330-8a343100-8afc-11eb-9b36-0ba57a46bf71.png">
 
 
       - Parameters that may be changed if memory errors arise or based on user prefereces
