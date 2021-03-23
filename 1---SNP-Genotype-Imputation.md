@@ -209,7 +209,7 @@ This example will use the test dataset that was provided with the Singularity im
             -V" \
       > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
-    - *** Keep in mind that you may need to change the cluster command dependent on your job submission platform. This would be. the job submission command for an SGE cluster. ***
+    - *** Keep in mind that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
     - These first 10 steps shouldn't take too long to run. For our example dataset with 15 individuals, it should take about 8 minutes.
 
 ## Running the Pipeline - Manual Selections
