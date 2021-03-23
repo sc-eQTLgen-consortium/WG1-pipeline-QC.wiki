@@ -151,6 +151,8 @@ Here's an outline of the general steps that will be taken by this pipeline:
     mkdir -p $LOG
     ```
 
+*** ___Please Note:___ If you log out of the cluster and log back in to run more jobs, you will have to redefine each of those variables. We recommend keeping the commands in a file that can easily be used to define each variable ***
+
 ## Running the Pipeline - Phase 1
 Now we have all the pieces that we need to run the pipeline. This [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) pipeline is built to run all the SNP genotype imputation pre-processing steps that are necessary to prepare for imputing the SNP genotypes on the [Sanger Imputation Server](https://imputation.sanger.ac.uk/). However, there is one step that needs user input on potential discrepancies between recorded sexes and ancestries compared to the SNP-predicted sexes and ancestries. Therefore, we will have to submit the pipeline twice after obtaining individual input. So let's start get started.
 
@@ -171,12 +173,12 @@ This example will use the test dataset that was provided with the Singularity im
 
 1. Next we can check how each of these jobs relates to one another:
     ```bash
-    snakemake \                                                       
-        --snakefile $IMPUTATION_SNAKEFILE \                      
-        --configfile $IMPUTATION_CONFIG \                        
-        --dag | \                                                     
-        dot -Tsvg \                                                   
-            > dag1.svg 
+    snakemake \
+        --snakefile $IMPUTATION_SNAKEFILE \
+        --configfile $IMPUTATION_CONFIG \
+        --dag | \
+        dot -Tsvg \
+            > dag1.svg
     ```
 
     - The resulting image will be saved to your current directory:
@@ -262,12 +264,12 @@ Let's take a look at the files that would report if there were any discrepancies
 
 1. Let's also take a look at how those new jobs fit in with the steps that we already ran:
     ```bash
-    snakemake \                                                       
-        --snakefile $IMPUTATION_SNAKEFILE \                      
-        --configfile $IMPUTATION_CONFIG \                        
-        --dag | \                                                     
-        dot -Tsvg \                                                   
-            > dag2.svg 
+    snakemake \
+        --snakefile $IMPUTATION_SNAKEFILE \
+        --configfile $IMPUTATION_CONFIG \
+        --dag | \
+        dot -Tsvg \
+            > dag2.svg
     ```
 
     - The resulting image will show jobs that are completed in dashed lines and those that still need to be run in solid lines. This will be saved to your current directory:
@@ -316,12 +318,12 @@ Let's take a look at the files that would report if there were any discrepancies
 
 1. Let's take a look at how all of those jobs relate to one another:
     ```bash
-    snakemake \                                                       
-        --snakefile $IMPUTATION_SNAKEFILE \                      
-        --configfile $IMPUTATION_CONFIG \                        
-        --dag | \                                                     
-        dot -Tsvg \                                                   
-            > dag3.svg 
+    snakemake \
+        --snakefile $IMPUTATION_SNAKEFILE \
+        --configfile $IMPUTATION_CONFIG \
+        --dag | \
+        dot -Tsvg \
+            > dag3.svg
     ```
     - The result from this is quite complicated because it includes each job for each chromosome so we won't show it here but you can take a look at it if you're interested: https://user-images.githubusercontent.com/44268007/105111393-b806f480-5b10-11eb-8c53-6a548f41cc44.png
 
