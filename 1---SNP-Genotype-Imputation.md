@@ -327,7 +327,7 @@ Let's take a look at the files that would report if there were any discrepancies
     ```
     - The result from this is quite complicated because it includes each job for each chromosome so we won't show it here but you can take a look at it if you're interested: https://user-images.githubusercontent.com/44268007/105111393-b806f480-5b10-11eb-8c53-6a548f41cc44.png
 
-1. Ok, let's run those jobs now:
+1. Ok, now we can run the remaining jobs. If you are using a conda environment to run snakemake, you may need to set some OpenBLAS variables for these steps to run effectives. See the Common Errors and How to Fix Them section about how to set those variables./
     ```bash
     nohup \
       snakemake \
@@ -416,4 +416,12 @@ The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortiu
     singularity exec --bind $BIND_PATH $SIF java -jar /opt/picard/build/libs/picard.jar SortVcf \
         I=$DIR/Merged_Imputed_INFO_0.4_MAF0.05ExonFiltered.recode.vcf \
         O=$DIR/Merged_Imputed_INFO_0.4_MAF0.05ExonFiltered_Reordered.vcf
+    ```
+
+# Common Errors and How to Fix Them
+1. My `sex4imputation` and `subset_ancestry` rules have returned core dumps and segmentation faults. How do I fix this?
+    These two rules depend on OpenBLAS and need some variables to be set when running from a conda environment. Try these options before resubmitting the command:
+    ```bash
+    export OMP_NUM_THREADS=1
+    export USE_SIMPLE_THREADED_LEVEL3=1
     ```
