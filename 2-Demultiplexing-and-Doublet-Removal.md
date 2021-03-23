@@ -724,7 +724,7 @@ You will need to run the snakemake pipeline three times (which enables some manu
     - We have found that there are some environment variables that need to be set for OpenBLAS when running from snakemake built in conda. You can set these variables by running the following code in your terminal before executing your snakemake command:
       ```bash
       export OMP_NUM_THREADS=1
-      export USE_SIMPLE_THREADED_LEVEL3= 1
+      export USE_SIMPLE_THREADED_LEVEL3=1
       ```
 
 1. **I am receiving an error from snakemake about `PuLP` and `coincbc`:**
