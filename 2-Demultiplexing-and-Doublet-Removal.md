@@ -245,12 +245,12 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
 
 1. We can also create a directed acyclic graph (dag) showing each of the jobs that will be run and their dependency on one another:
     ```bash
-    snakemake \                                                       
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        
-        --dag | \                                                     
-        dot -Tsvg \                                                   
-            > dag1.svg 
+    snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --dag | \
+        dot -Tsvg \
+            > dag1.svg
     ```
     - Here's an example of a dag for the above dry run
     ![dag1](https://user-images.githubusercontent.com/44268007/104383470-cc327b00-557f-11eb-8cfe-f9f6f4a9e455.png)
@@ -310,12 +310,12 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
 
 1. Let's take a look at the dag using the same code as before:
     ```bash
-    snakemake \                                                       
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        
-        --dag | \                                                     
-        dot -Tsvg \                                                   
-            > dag2.svg 
+    snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --dag | \
+        dot -Tsvg \
+            > dag2.svg
     ```
     - Here is the dag for the one pool that we already ran the first set of jobs for (test_dataset):
     ![dag2](https://user-images.githubusercontent.com/44268007/104384728-dfdee100-5581-11eb-8e56-c30874e05e53.png)
