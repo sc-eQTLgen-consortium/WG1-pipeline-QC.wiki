@@ -175,13 +175,13 @@ Please see below for additional details on acquiring these software pieces:
     To make a conda environment from this yaml, you can run:
 
     ```bash
-    conda env create -f snakemake.yaml
+    conda env create -f snakemake.yaml -n wg1_snakemake
     ```
 
     Then, to activate this environment, run:
 
     ```bash
-    conda activate snakemake
+    conda activate wg1_snakemake
     ```
 
 
