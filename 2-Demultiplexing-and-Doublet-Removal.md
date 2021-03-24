@@ -218,9 +218,10 @@ Ideally you would just run the pipeline and it would output all of those results
     mkdir -p $LOG
     ```
 
+    - Please keep in mind that you will have to redefine these variables any time you have to log back in to the cluster to run next steps if you were disconnected. Since this is a multiple day pipeline, we suggest saving each of the paths used in a file to make starting the pipeline at the next step easier.
+
 
 ## Phase 1
-
 Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html). For the example, we will use the full test dataset described at the beginning. If you decide to also use this dataset, your results should be similar to what is presented here.
 
 If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html), you can skip to the [Quick Run](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#quick-run) section that will have far less details than this section.
