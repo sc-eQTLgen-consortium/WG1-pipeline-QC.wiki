@@ -185,7 +185,7 @@ Please see below for additional details on acquiring these software pieces:
     ```
 
 
-        If you would prefer to install snakemake and scipy yourself, you can follow the instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and then install scipy with `pip install scipy`
+    If you would prefer to install snakemake and scipy yourself, you can follow the instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and then install scipy with `pip install scipy`
 
 
 
