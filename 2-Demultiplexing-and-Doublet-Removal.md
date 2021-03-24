@@ -678,6 +678,8 @@ You will need to run the snakemake pipeline three times (which enables some manu
       > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
 
+A number of QC figures of the singlet droplets have also been produced. These can be used to discuss possible QC thresholds with the WG1 and before final QC filtering. Let's move to the [QC Filtering Page](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering) to discuss the figures produced and next next steps for additional QC filtering.
+
 
 # Common Errors and How to Fix Them
 1. **I am getting an error that says that the file doesn't exist but when I type `ll /path/to/file`, it is there.**
