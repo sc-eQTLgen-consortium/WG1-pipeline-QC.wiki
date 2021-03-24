@@ -170,24 +170,7 @@ Please see below for additional details on acquiring these software pieces:
 
 
 1. **Snakemake**
-    You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and scipy to run the pipeline. You can either use a conda environment that we have prepared with all the requirements (recommended) or install these yourself. The conda environment yaml (`snakemake.yaml`) should have been copied into your local directory when you set up the singularity image above.
-
-    To make a conda environment from this yaml, you can run:
-
-    ```bash
-    conda env create -f snakemake.yaml -n wg1_snakemake
-    ```
-
-    Then, to activate this environment, run:
-
-    ```bash
-    conda activate wg1_snakemake
-    ```
-
-
-    If you would prefer to install snakemake and scipy yourself, you can follow the instructions for installing [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and then install scipy with `pip install scipy`
-
-
+    You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and scipy to run the pipeline. You can either use a conda environment that we have prepared with all the requirements (recommended) or install these yourself. You likely already created an environment when preparing for the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation) steps. If you didn't, you can find the steps for the snakemake conda environment, [here](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#install-snakemake).
 
 
 # Running the Pipeline
