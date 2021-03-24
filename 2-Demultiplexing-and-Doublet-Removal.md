@@ -225,7 +225,7 @@ Finally, we can run [Snakemake](https://snakemake.readthedocs.io/en/stable/getti
 
 If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html), you can skip to the [Quick Run](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#quick-run) section that will have far less details than this section.
 
-1. First let's do a "dry run".  This will allow [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to check all our files and tell us which jobs it will run:
+1. First let's do a "dry run".  This will allow [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to check all our files and tell us which jobs it will run (remember to activate you snakemake environment before running: `conda activate wg1_snakemake`):
 
       ```bash
       snakemake \
