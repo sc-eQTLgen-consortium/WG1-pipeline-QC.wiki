@@ -389,7 +389,7 @@ The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortiu
     
     files=`ls $DIR/*.vcf.gz`
 
-    singularity exec --bind $BIND_PATH $SIF bcftools concat -Oz $files > 
+    singularity exec --bind $BIND_PATH $SIF bcftools concat -Oz $files > $DIR/Merged_Imputed.vcf.gz
     ```
 
 1. Great, now all our imputed data is in a single file so we can next filter for MAF and INFO scores from IMPUTE2 with bcftools as well:
