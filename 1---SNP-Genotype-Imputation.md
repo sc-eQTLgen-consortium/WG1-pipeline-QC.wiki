@@ -369,9 +369,10 @@ The instructions for preparing to run on the [Sanger Imputation Server](https://
     - If you are using a personal account, click on the "Your Collections" tab and select the collection that you created
     - Navigate to your `results_dir/vcf/files4submission` directory that was produced by the snakemake pipeline and select the files and click start to start the transfer
     - If the upload is successful, you will receive an email that tells you it was successfully uploaded
-1. Once you receive the email that states the successful upload, click on the link in the email to confirm the successful upload
-1. Your data will start to be imputed and should be done in about 24 hours
-1. Download the results from the server when you receive an email that it has completed
+1. You will receive two emails. One will be from Globus, confirming the upload has been successful. The other will be from the Sanger Imputation Service. Be sure that you have checked that you have a successful data upload from the Globus email. Once you confirmed the successful upload of your data, click on the link in the Sanger Imputation Service email and click on the "Confirm" button to confirm the successful upload of your data.
+    - You can follow on the status of your imputation job in the link provided after confirming the data upload
+1. Your data imputation should be complete in about 24 hours.
+1. Lastly, download the results from the server when you receive an email that it has completed
 
 
 
