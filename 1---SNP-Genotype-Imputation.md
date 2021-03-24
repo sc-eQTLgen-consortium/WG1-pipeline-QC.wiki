@@ -98,13 +98,13 @@ You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/gettin
 To make a conda environment from this yaml, you can run:
 
 ```bash
-conda env create -f snakemake.yaml -n imputation_snakemake
+conda env create -f snakemake.yaml -n wg1_snakemake
 ```
 
 Then, to activate this environment, run:
 
 ```bash
-conda activate imputation_snakemake
+conda activate wg1_snakemake
 ```
 
 
