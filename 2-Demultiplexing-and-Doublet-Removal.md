@@ -283,7 +283,7 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
     ```
     - A couple of notes about the above command:
       - Using `nohup` enables us to let the pipeline keep running when we log out of the cluster
-      - Using <code>> $LOG/nohup_\`date +%Y-%m-%d.%H:%M:%S\`.log &<code> enables the snakemake command to be run in the background and write the output to be written to a file in your `$LOG` directory
+      - To enalbe the snakemake command to be run in the background and write the output to be written to a file in your `$LOG` directory, we use: <code>> $LOG/nohup_\`date +%Y-%m-%d.%H:%M:%S\`.log & 
       - The pipeline has been setup to use more memory with each automatic rerun, which is increased linearly. This has been done so that the user does not have to manually increase and manually rerun when a job fails. Therefore, if the user has indicated that 20GB should be used with 1 thread, that amount will be used for the first run and if it fails, 40GB with 1 thread would be used, then 60GB and so on. Of course this will only happen if `--restart-times` is used in the snakemake command 
       - There are many additional parameters that can be used by [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) which can be found on their [website](https://snakemake.readthedocs.io/en/stable/executing/cli.html) such as `--resources` which may be helpful for some people
       - Souporcell and popscle can take up to a day or so to run. 
@@ -301,7 +301,7 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
           --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
           --configfile $SCEQTL_PIPELINE_CONFIG \
           --dryrun \
-          --cores N \
+          --cores 1 \
           --reason
       ```
     - Here is the output for the dry run with one pool:
