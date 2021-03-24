@@ -367,7 +367,7 @@ The instructions for preparing to run on the [Sanger Imputation Server](https://
 1. Click on the Transfer or Sync to... option on the right panel
     - In the upper right hand "Endpoint", search for your institution. If your institution does not have a globus account, you can make a personal account by following the instructions [here](https://www.globus.org/globus-connect-personal)
     - If you are using a personal account, click on the "Your Collections" tab and select the collection that you created
-    - Navigate to your `files4submission` directory that was produced by the snakemake pipeline and select the files and click start to start the transfer
+    - Navigate to your `results_dir/vcf/files4submission` directory that was produced by the snakemake pipeline and select the files and click start to start the transfer
     - If the upload is successful, you will receive an email that tells you it was successfully uploaded
 1. Once you receive the email that states the successful upload, click on the link in the email to confirm the successful upload
 1. Your data will start to be imputed and should be done in about 24 hours
