@@ -35,7 +35,7 @@ For more detailed instructions for each required input, please see below
 
 ### Data
 
-_We have provided a test dataset that contains one pool of a 10x run. This dataset will be used for all example steps below. The gzipped directory that contains all the required files can be downloaded from https://www.dropbox.com/s/bvoejnq3mo2fzpi/ImputationTestDataset.tar.gz. This gzipped directory is ~40Gb. If you don't want to download such a large amount of data, we have included a significantly down-sized and sub-sampled version of this dataset provided in the Singularity image (in the [Required Software](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-software) section below)._
+_We have provided a test dataset that contains one pool of a 10x run. This dataset will be used for all example steps below. The gzipped directory that contains all the required files can be downloaded from https://www.dropbox.com/s/pc20lt5ltk5tad1/TestData4PipelineFull.tar.gz and can be easily downloaded on the command line with `wget`. This gzipped directory is ~40Gb. If you don't want to download such a large amount of data, we have included a significantly down-sized and sub-sampled version of this dataset provided in the Singularity image (in the [Required Software](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-software) section below)._
 
 Here is the structure of the unzipped TestData4PipelineFull directory (downloaded from dropbox):
 
