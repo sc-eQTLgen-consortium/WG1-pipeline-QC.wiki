@@ -431,12 +431,12 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
 
 1. Let's take a look at the dag for this last [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) run using the same [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) command:
     ```bash
-    snakemake \                                                       
-        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \                      
-        --configfile $SCEQTL_PIPELINE_CONFIG \                        
-        --dag | \                                                     
-        dot -Tsvg \                                                   
-            > dag3.svg 
+    snakemake \
+        --snakefile $SCEQTL_PIPELINE_SNAKEFILE \
+        --configfile $SCEQTL_PIPELINE_CONFIG \
+        --dag | \
+        dot -Tsvg \
+            > dag3.svg
     ```
 
     ![dag3](https://user-images.githubusercontent.com/44268007/104440992-fe28f900-55e2-11eb-99b1-dd4d6c568217.png)
