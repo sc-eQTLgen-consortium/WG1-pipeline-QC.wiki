@@ -158,7 +158,7 @@ Now we have all the pieces that we need to run the pipeline. This [Snakemake](ht
 
 This example will use the test dataset that was provided with the Singularity image so your results should be the same if you are using the same dataset.
 
-1. First, let's do a "dry run" to identify what jobs will be run:
+1. First, let's do a "dry run" to identify what jobs will be run (remember to activate you snakemake environment before running: `conda activate wg1_snakemake`):
       ```bash
       snakemake \
           --snakefile $IMPUTATION_SNAKEFILE \
