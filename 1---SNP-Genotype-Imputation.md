@@ -20,7 +20,7 @@ In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we wan
 - An hg19 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
 
 ## Data
-_We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below). If you are planning to use that dataset, you can skip to the [Required Input](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation/_edit#required-software) section. A subset version of this data is available in the singularity image (downloaded below) but if you want the complete dataset (~40Gb gzipped file), you can download it using `wget https://www.dropbox.com/s/b8renyh1jtwykmp/TestData4PipelineFull.tar.gz`_
+_We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below)._
 
 _If you are using your own dataset, you will need to make sure you have all the following files in the correct formats. If you would like to see examples of these files, you can see them from the test dataset._
 ### SNP genotype vcf (on hg38 or hg19)
