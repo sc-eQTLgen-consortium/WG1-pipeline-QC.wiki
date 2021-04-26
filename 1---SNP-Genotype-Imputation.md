@@ -365,7 +365,7 @@ The instructions for preparing to run on the [Sanger Imputation Server](https://
     - For the pipeline, select "pre-phase with EAGLE2 and impute"
 1. Once you receive the email from globus with details about the point sharing, click on the "Use this URL to access the share:" link
 1. Click on the Transfer or Sync to... option on the right panel
-    - In the upper right hand "Endpoint", search for your institution. If your institution does not have a globus account, you can make a personal account by following the instructions [here](https://www.globus.org/globus-connect-personal)
+    - In the upper right hand "Endpoint", search for your institution. If your institution does not have a globus account, you can make a personal account and download the software [here](https://www.globus.org/globus-connect-personal)
     - If you are using a personal account, click on the "Your Collections" tab and select the collection that you created
     - Navigate to your `results_dir/vcf/files4submission` directory that was produced by the snakemake pipeline and select the files and click start to start the transfer
     - If the upload is successful, you will receive an email that tells you it was successfully uploaded
