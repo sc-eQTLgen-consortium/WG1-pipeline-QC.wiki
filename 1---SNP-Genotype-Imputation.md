@@ -38,18 +38,27 @@ _If you are using your own dataset, you will need to make sure you have all the 
     - Within-family ID of mother ('0' if mother isn't in dataset)
     - Sex code ('1' = male, '2' = female, '0' = unknown)
     - Provided_Ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian)
+    - Genotype_Platform (array genotyping was done on)
+    - Array_Available ('Y' or 'N'; whether gsa array data is available)
+    - WGS_Available ('Y' or 'N'; whether whole genome sequencing is available)
+    - WES_Available ('Y' or 'N'; whether whole exome sequencing is available)
+    - Age (age in years of integer)
+    - Age_Range (age in decades - lower bound)
+    - Study (name of the study this donor was included in)
+  - *Any additional metadata can be added as additional columns*
 
   - Here is an example psam file:
-    |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry|
-    |------|--------|--------|-------|---------|-------------------|
-    | 113  |   113  |   0  |     0  |     1    |   EUR|
-    |349   |  350  |   0   |    0  |     1   |    EUR|
-    |352  |   353  |   0   |    0   |    2   |    EUR|
-    |39   |   39  |    0  |     0   |    2   |    EUR|
-    |40  |    40  |    0   |    0   |    2   |    EUR|
-    |41  |    41  |    0   |    0   |    1  |     EUR|
-    |42   |   42   |   0   |    0    |   2  |     EUR|
-    |...   | ...    | ...    | ...   | ...     | ...   |
+
+    |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| Genotype_Platform |	Array_Available |	WGS_Available |	WES_Available |	Age |	Age_Range |	Study |
+    |------|--------|--------|-------|---------|-------------------|---------|------|---------|--------|-------|--------|--------|
+    | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	78 |	70 |	OneK1K|
+    |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray |	Y	| N |	N |	81	| 80 |	OneK1K |
+    |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	89 |	80 |	OneK1K |
+    |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	56 |	50 |	OneK1K |
+    |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| Y	| N |	N |	53	| 50 |	OneK1K |
+    |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray |	Y |	N |	N |	63 |	60 |	OneK1K |
+    |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	76 |	70 |	OneK1K |
+    |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... | ... |
 
 
 
