@@ -83,11 +83,8 @@ Please see below for additional details on acquiring these software pieces:
     1. Move to the directory that you just make to house the pipeline
     1. Download the singularity bucket from singularity hub. You will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
-          singularity pull --name WG1-pipeline-QC_imputation.sif shub://sc-eQTLgen-consortium/WG1-pipeline-QC:imputation
+          wget https://www.dropbox.com/s/xlcj5f1ujnzibw0/WG1-pipeline-QC_imputation.sif
           ```
-        - **Note:** Most HPCs have the cache directory set to the home directory for singularity downloads. However, this directory can be often have small data space allowances depending on the HPC. Therefore, you may need to provide a different cache directory for your `singularity pull` command which can be done by setting the `SINGULARITY_CACHEDIR` variable to your directory of choice before running `singularity pull` or by disabling cache directories entirely by setting `SINGULARITY_DISABLE_CACHE=True`
-        - **Note:** Two additional flags may also be required on some HPCs to correctly download the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image: `--no-home --bind <absolute_directory_path>`
-        - If all else fails and you cannot effectively download the image to your HPC, you may be able to download locally or somewhere else and then copy the image to the HPC. This should be used as a last resort but is an option if other singularity download efforts are unsuccessful.
     1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
           singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_imputation.sif .
