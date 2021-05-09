@@ -192,6 +192,8 @@ This example will use the test dataset that was provided with the Singularity im
         <img width="300" src="https://user-images.githubusercontent.com/44268007/105032653-f798f680-5aa6-11eb-90fc-c6ee43b6848c.png">
 
 1. Next, let's run those jobs:
+    - *** Keep in mind that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
+
     ```bash
     nohup \
       snakemake \
@@ -215,7 +217,7 @@ This example will use the test dataset that was provided with the Singularity im
             -V" \
       > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
-    - *** Keep in mind that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
+
     - These first 10 steps shouldn't take too long to run. For our example dataset with 15 individuals, it should take about 8 minutes.
 
 ## Running the Pipeline - Manual Selections
@@ -284,6 +286,7 @@ Let's take a look at the files that would report if there were any discrepancies
 
 
 1. Next, let's run those two new jobs:
+    - *** Remember that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
     ```bash
     nohup \
       snakemake \
@@ -311,9 +314,16 @@ Let's take a look at the files that would report if there were any discrepancies
     - This step should be quite quick - should only take 2 minutes for the test dataset and not much longer for larger datasets
 
 
-## Running the Pipeline - Minor Allele Frequency Selections
+## Running the Pipeline - Manual Minor Allele Frequency Selections
+So now the pipeline has updated, removed or kept the original coding for the sex and ancestry of the individuals based on your selections. The pipeline has also pulled out each of the broad ancestry groups that you have in your dataset. Now, we have to choose the minor allele frequency that we would like to filter out before running the next steps. The minor allele frequency will depend the number individuals are in your dataset in each ancestry supergroup. For example, if you have one or small number of individuals in an ancestry supergroup but still want to include them for downstream processing, it doesn't make much sense to filter based on a minor allele frequency because all the homozygous SNPs will be filtered out. 
 
+We recommend a minor allele frequency of 1% (0.01) for most large datasets where there are a large number of individuals in each ancestry supergroup. This will help to maintain consistency across the sceQTLGen Consortium Groups. However this will be dataset specific so feel free to reach out if you have any questions about the best threshold to set.
 
+to set the minor allele frequency for each ancestry supergroup:
+1. You will need to edit the `update_sex_ancestry/uniq_acestries.tsv` file by putting your minor allele frequency selections in the second column labeled `maf_threshold`
+    - The field can be a number between 0 and 1 or NA (if no threshold is wanted). A minor allele frequency of 1% would be coded as 0.01, 3% as 0.03 etc.
+
+Once you have set this parameter, you will be ready to run the final steps of the imputation pre-processing.
 
 
 ## Running the Pipeline - Final QC and vcf production
@@ -339,7 +349,8 @@ Let's take a look at the files that would report if there were any discrepancies
     ```
     - The result from this is quite complicated because it includes each job for each chromosome so we won't show it here but you can take a look at it if you're interested: https://user-images.githubusercontent.com/44268007/105111393-b806f480-5b10-11eb-8c53-6a548f41cc44.png
 
-1. Ok, now we can run the remaining jobs. If you are using a conda environment to run snakemake, you may need to set some OpenBLAS variables for these steps to run effectives. See the Common Errors and How to Fix Them section about how to set those variables./
+1. Ok, now we can run the remaining jobs. If you are using a conda environment to run snakemake, you may need to set some OpenBLAS variables for these steps to run effectively - otherwise, you may get segmentation faults of these jobs. See the [Common Errors and How to Fix Them section](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#common-errors-and-how-to-fix-them) about how to set those variables.
+    - *** Remember that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
     ```bash
     nohup \
       snakemake \
