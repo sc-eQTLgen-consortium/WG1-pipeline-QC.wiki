@@ -337,6 +337,7 @@ Once you have set this parameter, you will be ready to run the final steps of th
           --reason
       ```
     ![Screen Shot 2021-01-20 at 10 46 56 am](https://user-images.githubusercontent.com/44268007/105109632-d965e180-5b0c-11eb-9068-a2dd9acf3135.png)
+    - The number of jobs listed here will be dependent on the number of unique super population ancestry groups you have. This is the number required for one supergroup but you will have over 200 for 2 and so on.
 
 1. Let's take a look at how all of those jobs relate to one another:
     ```bash
