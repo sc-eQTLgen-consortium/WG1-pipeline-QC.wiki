@@ -310,6 +310,12 @@ Let's take a look at the files that would report if there were any discrepancies
 
     - This step should be quite quick - should only take 2 minutes for the test dataset and not much longer for larger datasets
 
+
+## Running the Pipeline - Minor Allele Frequency Selections
+
+
+
+
 ## Running the Pipeline - Final QC and vcf production
 1. Alright, now it is time to run the remaining jobs which will do all the remaining QC steps and also produce a vcf that is ready to submit to the [Sanger Imputation Server](https://imputation.sanger.ac.uk/). Let's take a look at the remaining jobs to be run:
       ```bash
