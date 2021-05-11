@@ -193,6 +193,7 @@ This example will use the test dataset that was provided with the Singularity im
 
 1. Next, let's run those jobs:
     - *** Keep in mind that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
+    - *** One of the rules (`final_pruning`) requires OpenBLAS variables to be set when running from a conda environment. you may want to set these before running or if you receive segmentation faults for that rule. Instructions to do so can be found in the [Common Errors and How to Fix Them Section](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#common-errors-and-how-to-fix-them). ***
 
     ```bash
     nohup \
@@ -444,8 +445,8 @@ The [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortiu
     ```
 
 # Common Errors and How to Fix Them
-1. My `sex4imputation` and `subset_ancestry` rules have returned core dumps and segmentation faults. How do I fix this?
-    These two rules depend on OpenBLAS and need some variables to be set when running from a conda environment. Try these options before resubmitting the command:
+1. My `final_pruning` or my `sex4imputation` and `subset_ancestry` rules have returned core dumps and segmentation faults. How do I fix this?
+    These rules depend on OpenBLAS and need some variables to be set when running from a conda environment. Try running these options before resubmitting the command:
     ```bash
     export OMP_NUM_THREADS=1
     export USE_SIMPLE_THREADED_LEVEL3=1
