@@ -351,6 +351,7 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
 
     <img width="500" src="https://user-images.githubusercontent.com/44268007/104434976-ccf8fa80-55db-11eb-9f30-00f71e4592d4.png">
     
+    - *Note*: f you are using the smaller test dataset - provided in the singularity image - the DoulbetDetection results will not look like this - you will not have any doublets detected. This is because the dataset was so downsampled to make the dataset small for transport. You can say "PASS" anyway just to test the pipeline.
     - In order to indicate whether the pool passed or failed your manual inspection, go to the "DoubletDetection_manual_selection.tsv" located in `outdir/manual_selections/DoubletDetection`. This is a tab separated file that has the pools in the first column and a second column header to indicate whether or not the sample passed or failed the manual inspection. For this example, this is what our tsv looks like:
       |Pool  |  DoubletDetection_PASS_FAIL |
       |:-----|:----------------------------|
