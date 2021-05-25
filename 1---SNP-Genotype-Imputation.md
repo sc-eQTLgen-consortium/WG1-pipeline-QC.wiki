@@ -1,7 +1,3 @@
-- Instructions for SNP genotype imputation here
-- Include information on pre-filtering and QC
-- Include information on filtering post-filtering
-
 # Background and Introduction
 In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we want to ensure that all the genotypes have been imputed using the same reference, imputation method and processing steps. The imputed SNP genotypes will also be needed for demultiplexing and doublet removal. To that end, we have put together instructions for processing and imputing SNP genotype data using the [Sanger Imputation Server](https://imputation.sanger.ac.uk/) using the HRC (Version r1.1 2016) reference panel.
 
