@@ -37,3 +37,55 @@ A bed of exon locations can be obtained from UCSC genome browser with the follow
   * Make sure that the box is filled in with **0 bases at each end**
 * Click "get BED"
 * You now have a bed of all exon locations on hg38 according to the GENVODE v32
+
+
+# Submission Examples
+The submission command for snakemake is dependent on the cluster infrastructure so here are a few examples submission commands to help get you started. If you find a different submission works on your cluster and you think it could help others, feel free to send it to us so that we can add it here (either open an [issue]() or email d.neavin @ garvan.org.au directly)
+
+## SGE Example
+
+  ```bash
+    nohup \
+      snakemake \
+        --snakefile $IMPUTATION_SNAKEFILE \
+        --configfile $IMPUTATION_CONFIG \
+        --rerun-incomplete \
+        --jobs 20 \
+        --use-singularity \
+        --restart-times 2 \
+        --keep-going \
+        --cluster \
+            "qsub -S /bin/bash \
+            -q short.q \
+            -r yes \
+            -pe smp {threads} \
+            -l tmp_requested={resources.disk_per_thread_gb}G \
+            -l mem_requested={resources.mem_per_thread_gb}G \
+            -e $LOG \
+            -o $LOG \
+            -j y \
+            -V" \
+      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
+  ```
+
+## SLURM Examples
+
+  ```bash
+    nohup \
+      snakemake \
+       --snakefile $IMPUTATION_SNAKEFILE \
+       --configfile $IMPUTATION_CONFIG \
+       --rerun-incomplete \
+       --jobs 48 \
+       --use-singularity \
+       --restart-times 2 \
+       --keep-going \
+       --cluster \
+         "sbatch \
+         --qos debug \
+         -N 1 \
+         --ntasks 1 \
+         --cpus-per-task 48 \
+         -o $LOG/%{rule}.out \
+         --export ALL" \
+       > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
