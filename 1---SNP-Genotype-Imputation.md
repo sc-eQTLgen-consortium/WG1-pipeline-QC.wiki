@@ -319,8 +319,19 @@ So now the pipeline has updated, removed or kept the original coding for the sex
 We recommend a minor allele frequency of 1% (0.01) for most large datasets where there are a large number of individuals in each ancestry supergroup. This will help to maintain consistency across the sceQTLGen Consortium Groups. However this will be dataset specific so feel free to reach out if you have any questions about the best threshold to set.
 
 to set the minor allele frequency for each ancestry supergroup:
-1. You will need to edit the `update_sex_ancestry/uniq_acestries.tsv` file by putting your minor allele frequency selections in the second column labeled `maf_threshold`
-    - The field can be a number between 0 and 1 or NA (if no threshold is wanted). A minor allele frequency of 1% would be coded as 0.01, 3% as 0.03 etc.
+1. You will need to edit the `update_sex_ancestry/uniq_acestries.tsv` file by putting your minor allele frequency selections in the second column labeled `maf_threshold` which looks like:
+        |unique_ancestry  |  maf_threshold   |
+        |---|----------|
+        |EUR  |     |
+
+
+    - The field can be a number between 0 and 1 (0 means that no filtering will be done). A minor allele frequency of 1% would be coded as 0.01, 3% as 0.03 etc. For example, your finalized file may look like this:
+              |unique_ancestry  |  maf_threshold   |
+        |---|----------|
+        |EUR  |    0.03 |
+
+
+
 
 Once you have set this parameter, you will be ready to run the final steps of the imputation pre-processing.
 
