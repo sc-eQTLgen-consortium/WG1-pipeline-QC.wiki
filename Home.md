@@ -8,4 +8,4 @@ There are four major steps that this group is addressing with data preprocessing
 1. The third step is to [analyze the quality metrics](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/3-QC-Filtering) of the data. These data and results should be fully discussed with members of WG1 too choose effective thresholds for each dataset
 1. The last step is the [final data preparation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/4-Data-Preparation-for-sceQTL-Gen-WG2) for WG2 to conduct cell classification
 
-If you have any questions or issues, feel free to open an [issue](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/issues) or directly email Drew Neavin (d.neavin@garvan.org.au)
+If you have any questions or issues, feel free to open an [issue](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/issues) or directly email Drew Neavin (d.neavin @ garvan.org.au)
