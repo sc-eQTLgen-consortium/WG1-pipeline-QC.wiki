@@ -7,7 +7,7 @@ In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we wan
 |:--------|:-------------:|
 | hg19 fasta reference  | No    |
 | Reference genotypes vcf| Yes |
-| Individual fam file | Yes |
+| Individual psam file | Yes |
 
 ## References
 
@@ -20,7 +20,7 @@ _We have provided a test dataset that can be used to test the pipeline and we ha
 
 _If you are using your own dataset, you will need to make sure you have all the following files in the correct formats. If you would like to see examples of these files, you can see them from the test dataset._
 ### SNP genotype vcf (on hg38 or hg19)
-   - The vcf individual IDs must be familyID_IndividualID (to match the fam file below)
+   - The vcf individual IDs must be familyID_IndividualID (to match the psam file below)
 
 ### psam file
   - This file will be important for: 
