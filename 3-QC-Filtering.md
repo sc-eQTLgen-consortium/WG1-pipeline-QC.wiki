@@ -1,3 +1,5 @@
+If you have any questions or issues while running the pipeline, feel free to open an [issue](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/issues) or directly email Drew Neavin (d.neavin@garvan.org.au).
+
 # QC Figures
 
 In the last step ([Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal)), you identified droplets that contained a single cell and assigned them to the correct individual. Next, we will use typical scRNA-seq QC metrics to assess the quality of those singlets and remove cells that don't pass those QC thresholds. For clarity, in the [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal) example we used just one pool. To look at the QC metrics figures, we will be using the results from two pools so we can easily see a comparison between the two pools. The QC metrics that the pipeline provides figures for by default are:
@@ -247,3 +249,5 @@ Congrats! The object you saved after [QC metric filtering](https://github.com/sc
   - If you calculated MADs for filtering, columns indicating whether they are an outlier ("Outlier") or not ("NotOutlier") will also be present in the meta.data. Note that all "Outliers" should have been removed so only cells labled as "NotOutlier" should be present. 
 
 Now you can move to cell type prediction.
+
+If you have any questions or issues while running the pipeline, feel free to open an [issue](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/issues) or directly email Drew Neavin (d.neavin@garvan.org.au).
