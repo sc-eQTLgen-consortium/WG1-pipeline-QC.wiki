@@ -191,6 +191,7 @@ This example will use the test dataset that was provided with the Singularity im
 
 1. Next, let's run those jobs:
     - *** Keep in mind that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
+      - Some other submission examples for SLURM clusters are available [here](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#submission-examples)
     - *** One of the rules (`final_pruning`) requires OpenBLAS variables to be set when running from a conda environment. you may want to set these before running or if you receive segmentation faults for that rule. Instructions to do so can be found in the [Common Errors and How to Fix Them Section](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#common-errors-and-how-to-fix-them). ***
 
     ```bash
@@ -320,9 +321,9 @@ We recommend a minor allele frequency of 1% (0.01) for most large datasets where
 
 to set the minor allele frequency for each ancestry supergroup:
 1. You will need to edit the `update_sex_ancestry/uniq_acestries.tsv` file by putting your minor allele frequency selections in the second column labeled `maf_threshold` which looks like:
-        |unique_ancestry  |  maf_threshold   |
-        |---|----------|
-        |EUR  |     |
+    |unique_ancestry  |  maf_threshold   |
+    |---|----------|
+    |EUR  |     |
 
 
     - The field can be a number between 0 and 1 (0 means that no filtering will be done). A minor allele frequency of 1% would be coded as 0.01, 3% as 0.03 etc. For example, your finalized file may look like this:
