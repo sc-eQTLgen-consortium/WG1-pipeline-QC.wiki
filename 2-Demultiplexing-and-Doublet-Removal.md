@@ -237,7 +237,7 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
       ```
 
     - Here is an example dryrun output for one pool:
-    <img src="https://user-images.githubusercontent.com/44268007/88874676-c7426f00-d25e-11ea-95d0-fde7bc26f866.png" width="750">
+    <img src="https://user-images.githubusercontent.com/44268007/121625689-18440600-cab3-11eb-9991-540ff050529f.png" width="750">
 
       - Note that the jobs: "all", "make_DoubletDetection_selection_df" and "make_scrublet_selection_df" will only run one count regardless of the number of Pools that you have but all other jobs will run the count number of pools that are being demultiplexed (ie if 4 pools are being demultiplexed, then the count should be 4)
       - For this example, we are using the example Sample Table (#2 of [Required Input](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#required-input)) in this github repository: `samplesheet.txt`, which only contains one pool of 12 individuals
