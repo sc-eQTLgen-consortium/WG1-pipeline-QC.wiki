@@ -21,8 +21,9 @@ In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we wan
 _We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below)._
 
 _If you are using your own dataset, you will need to make sure you have all the following files in the correct formats. If you would like to see examples of these files, you can see them from the test dataset._
-### SNP genotype vcf (on hg38 or hg19)
+### SNP genotype vcf on hg19
    - The vcf individual IDs must be familyID_IndividualID (to match the psam file below)
+   - The imputation reference is on hg19 so we need to impute with that reference and the data will be lifted over post-imputation to hg38
 
 ### psam file
   - This file will be important for: 
