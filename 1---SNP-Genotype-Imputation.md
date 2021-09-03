@@ -1,20 +1,25 @@
 If you have any questions or issues while running the pipeline, feel free to open an [issue](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/issues) or directly email Drew Neavin (d.neavin @ garvan.org.au).
 
 # Background and Introduction
-In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we want to ensure that all the genotypes have been imputed using the same reference, imputation method and processing steps. The imputed SNP genotypes will also be needed for demultiplexing and doublet removal. To that end, we have put together instructions for processing and imputing SNP genotype data using the [Sanger Imputation Server](https://imputation.sanger.ac.uk/) using the HRC (Version r1.1 2016) reference panel.
+Im
+
+In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we want to ensure that all the genotypes have been imputed using the same reference, imputation method and processing steps. The imputed SNP genotypes will also be needed for demultiplexing and doublet removal. To that end, we have put together instructions for processing and imputing SNP genotype data using [eagle](https://alkesgroup.broadinstitute.org/Eagle/#x1-320005.3.2) for phasing and [minimac4](https://genome.sph.umich.edu/wiki/Minimac4) for imputation with the [1000G hg38 reference](https://www.internationalgenome.org/data-portal/data-collection/30x-grch38).
 
 
 # Required Input
-| Input   | Example Included with Test Data? |
-|:--------|:-------------:|
-| hg19 fasta reference  | No    |
-| Reference genotypes vcf| Yes |
-| Individual psam file | Yes |
+This table illustrates the input that the pipeline requires to run and whether it is provided or needs to be prepared and provided by the user. 
 
-## References
+| Input                                      | Category    | User-provided       | Developer-provided |
+|:-------------------------------------------|:-----------:|:-------------------:|:------------------:|
+| Reference genotype plink2 pfiles (on hg19) | Study Data  | :heavy_check_mark:  | ✖️<br />(Example dataset provided) |
+| 1000G hg38 imputation reference            | Reference   | ✖️                   | :heavy_check_mark: |
+| Singularity image                          | Software    | ✖️                   | :heavy_check_mark: |
+| Snakemake                                  | Software    | ✖️                   | :heavy_check_mark: |
+| scipy                                      | Software    | ✖️                   | :heavy_check_mark: |
 
-### hg19 fasta reference
+## Reference
 
+### hg38
 - An hg19 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
 
 ## Data
