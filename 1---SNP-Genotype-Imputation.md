@@ -146,8 +146,7 @@ If you would prefer to install snakemake and scipy yourself, you can follow the 
 # SNP Genotype Preprocessing
 Here's an outline of the general steps that will be taken by this pipeline:
 
-<img width="400" alt="dag3_minimized_readable_pipeline" src="https://user-images.githubusercontent.com/44268007/108648145-69cb8380-750a-11eb-9e1f-62736c76f2d1.png">
-
+<img width="400" alt="overall_steps-01" src="https://user-images.githubusercontent.com/44268007/131951722-ea3eb43b-83d5-4a2c-9091-31bfb1f486de.png">
 
 
 
