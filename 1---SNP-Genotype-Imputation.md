@@ -18,38 +18,41 @@ This table illustrates the input that the pipeline requires to run and whether i
 | scipy                                      | Software    | ✖️                   | :heavy_check_mark: |
 
 ## Reference
+We will be using the [1000G hg38 reference](https://www.internationalgenome.org/data-portal/data-collection/30x-grch38) to impute the data and have prepared the reference. You can access it by running 
 
-### hg38
-- An hg19 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
+```bash
+wget https://www.dropbox.com/s/l60a2r3e4vo78mn/eQTLGenImpRef.tar.gz
+wget https://www.dropbox.com/s/l60a2r3e4vo78mn/eQTLGenImpRef.tar.gz.md5
+```
+
+After downloading the reference, it is best to make sure the md5sum of the `eQTLGenImpRef.tar.gz` file matches the md5sum in the `eQTLGenImpRef.tar.gz.md5`. Then, unpack the contents of the file:
+
+```bash
+tar xvzf eQTLGenImpRef.tar.gz
+```
+
+Now you should have the references that are needed to impute the SNP genotype data. You will have the following directory structure:
+
+![imp_ref_tree](https://user-images.githubusercontent.com/44268007/131945418-bdbdd722-974a-44a5-ab08-58f1c0428cc5.png)
+
+
 
 ## Data
-_We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below)._
+_We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below). It will be used for the example below and can be used to test the pipeline._
 
-_If you are using your own dataset, you will need to make sure you have all the following files in the correct formats. If you would like to see examples of these files, you can see them from the test dataset._
+For your own dataset, you will need to make sure you have all the following files in the correct formats. You can check the test dataset for an example._
+
 ### SNP genotype vcf on hg19
    - The vcf individual IDs must be familyID_IndividualID (to match the psam file below)
    - The imputation reference is on hg19 so we need to impute with that reference and the data will be lifted over post-imputation to hg38
 
-### psam file
+### Plink2 pfiles
   - This file will be important for: 
     - Comparing reported sexes with SNP-genotype predicted sexes
     - Comparing reported ancestries with 1000 Genomes-projected ancestry predictions
-  - Within-family ID must be the same IDs that are used in the vcf file and **in the same order in both files**
+    - Creating a per-individual meta-data file for use in WG3 (eQTL detection)
+
   - Contains following columns white-spaced separated with column names in [plink](https://www.cog-genomics.org/plink/2.0/formats#psam) format
-    - Family ID ('FID')
-    - Within-family ID ('IID'; cannot be '0')
-    - Within-family ID of father ('0' if father isn't in dataset)
-    - Within-family ID of mother ('0' if mother isn't in dataset)
-    - Sex code ('1' = male, '2' = female, '0' = unknown)
-    - Provided_Ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian)
-    - Genotype_Platform (array genotyping was done on)
-    - Array_Available ('Y' or 'N'; whether gsa array data is available)
-    - WGS_Available ('Y' or 'N'; whether whole genome sequencing is available)
-    - WES_Available ('Y' or 'N'; whether whole exome sequencing is available)
-    - Age (age in years of integer)
-    - Age_Range (age in decades - lower bound)
-    - Study (name of the study this donor was included in)
-  - *Any additional metadata can be added as additional columns*
 
   - Here is an example psam file:
 
@@ -64,7 +67,20 @@ _If you are using your own dataset, you will need to make sure you have all the 
     |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	76 |	70 |	OneK1K |
     |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... | ... |
 
-
+    - **#FID**: Family ID
+    - **IID**: Within-family ID
+    - **PAT**: Within-family ID of father ('0' if father isn't in dataset)
+    - **MAT**: Within-family ID of mother ('0' if mother isn't in dataset)
+    - **SEX**: Sex code ('1' = male, '2' = female, '0' = unknown)
+    - **Provided_Ancestry**: reported ancestry. If you don't know, you can fill this with any character string. ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian)
+    - **Genotype_Platform**: array genotyping was done on
+    - **Array_Available** ('Y' or 'N'; whether gsa array data is available)
+    - WGS_Available ('Y' or 'N'; whether whole genome sequencing is available)
+    - WES_Available ('Y' or 'N'; whether whole exome sequencing is available)
+    - Age (age in years of integer)
+    - Age_Range (age in decades - lower bound)
+    - Study (name of the study this donor was included in)
+  - *Any additional metadata can be added as additional columns*
 
 # Required Software
 
