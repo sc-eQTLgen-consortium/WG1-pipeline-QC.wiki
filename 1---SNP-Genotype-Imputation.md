@@ -113,7 +113,7 @@ You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2
 > The pipeline expects certain files pulled from the image to be in the same directory as the singularity image so you will have to rerun the setup steps if you move the image
 
 
-*Optional*
+#### *Optional*
   
   If you want to test the pipeline on your system you can use the test dataset we have provided in the image.run the following to get the test dataset from the image to your local directory:
 
@@ -153,29 +153,17 @@ Here's an outline of the general steps that will be taken by this pipeline:
 ## Preparing to Run the Pipeline
 1. The first step is to copy the PreImputation.yaml from the pipeline directory to a working directory and edit it based on your system, directories and setup. The contents of this file are use to pass arguments to the pipeline.
 
-There are only five parameters that need user-input:
-  - **ref_dir**: the directory to the 1000G hg38 reference that you downloaded in the [Reference](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#reference) section
-  - **singularity_image**: path to the singularity image
-  - **plink_dir**: directory to your reference SNP genotype plink2 files
-  - **bind_paths**
-  - **output_dir**
+1. There are only five parameters that need user-input:
+   - **ref_dir**: the directory to the 1000G hg38 reference that you downloaded in the [Reference](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#reference) section
+   - **singularity_image**: path to the singularity image
+   - **plink_dir**: directory to your reference SNP genotype plink2 files
+   - **bind_paths**: the paths to use to bind for the singularity image. Singularity needs this to mount all the files and directories under that path to be able to find and call required files. You can use more than one path, just separate them by a comma.
+   - **output_dir**: the directory where you want to write all the files to. Make sure this directory exists before running snakemake.
 
-    - [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) uses the contents of this file for running all the steps of the pipeline
-1. Then you will need to edit the contents of this file to reflect the file locations on your system
-    - This file has all the parameters that you can change for the pipeline. However, most of the parameters shouldn't require editing so we have organized them into 2 main categories:
-      - File locations on your system that require your input (Requires user input)
-
-      <img width="1255" alt="Screen Shot 2021-01-15 at 7 52 10 am" src="https://user-images.githubusercontent.com/44268007/111925330-8a343100-8afc-11eb-9b36-0ba57a46bf71.png">
-
-
-      - Parameters that may be changed if memory errors arise or based on user preferences
-
-    - Within each of these categories, we also have separated the arguments for each software into separate sections for clarity
-
-1. After you have provided the correct file locations, you are ready to run the pipeline
+    The other parameters are used for specific rules to indicate memory or threads for each command. Hopefully, you shouldn't need to edit any of these but if you are running out of memory for a specific rule, you can change them in this file.
 
 1. Before running [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html), let's define some variables that will make it easier to run and cleaner.
-    - Let's define a variable, `$IMPUTATION_SNAKEFILE` which is the location of the snakefile which is in the cloned github repository. hange the path based on where the file is on your system:
+    - Let's define a variable, `$IMPUTATION_SNAKEFILE` which is the location of the snakefile which is in the cloned github repository. Change the path based on where the file is on your system:
     ```bash
     IMPUTATION_SNAKEFILE=/path/to/WG1-pipeline-QC/Snakefile
     ```
@@ -189,12 +177,16 @@ There are only five parameters that need user-input:
     mkdir -p $LOG
     ```
 
-*** ___Please Note:___ If you log out of the cluster and log back in to run more jobs, you will have to redefine each of those variables. We recommend keeping the commands in a file that can easily be used to define each variable ***
+
+> #### IMPORTANT
+>
+> If you log out of the cluster and log back in to run more jobs, you will have to redefine each of those variables. We recommend keeping the commands in a file that can easily be used to define each variable
+
 
 ## Running the Pipeline - Phase 1
-Now we have all the pieces that we need to run the pipeline. This [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) pipeline is built to run all the SNP genotype imputation pre-processing steps that are necessary to prepare for imputing the SNP genotypes on the [Sanger Imputation Server](https://imputation.sanger.ac.uk/). However, there is one step that needs user input on potential discrepancies between recorded sexes and ancestries compared to the SNP-predicted sexes and ancestries. Therefore, we will have to submit the pipeline twice after obtaining individual input. So let's start get started.
+Now we have all the pieces that we need to run the pipeline. This [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) pipeline is built to run all the SNP genotype imputation pre-processing steps that are necessary. However, there is one step that needs user input on potential discrepancies between recorded sexes and ancestries compared to the SNP-predicted sexes and ancestries. Therefore, we will have to submit the pipeline twice. So let's start get started with the first part.
 
-This example will use the test dataset that was provided with the Singularity image so your results should be the same if you are using the same dataset.
+This example will use the test dataset that was provided with the Singularity image which you can get using the [instructions above]().
 
 1. First, let's do a "dry run" to identify what jobs will be run (remember to activate you snakemake environment before running: `conda activate wg1_snakemake`):
       ```bash
