@@ -33,8 +33,15 @@ tar xvzf eQTLGenImpRef.tar.gz
 
 Now you should have the references that are needed to impute the SNP genotype data. You will have the following directory structure:
 
-![imp_ref_tree](https://user-images.githubusercontent.com/44268007/131945418-bdbdd722-974a-44a5-ab08-58f1c0428cc5.png)
-
+```bash
+hg38
+├── imputation
+├── phasing
+│   ├── genetic_map
+│   └── phasing_reference
+├── ref_genome_QC
+└── ref_panel_QC
+```
 
 
 ## Data
@@ -42,84 +49,82 @@ _We have provided a test dataset that can be used to test the pipeline and we ha
 
 For your own dataset, you will need to make sure you have all the following files in the correct formats. You can check the test dataset for an example._
 
-### SNP genotype vcf on hg19
-   - The vcf individual IDs must be familyID_IndividualID (to match the psam file below)
-   - The imputation reference is on hg19 so we need to impute with that reference and the data will be lifted over post-imputation to hg38
+### Plink2 reference SNP genotype pfiles
+Your reference SNP genotype data will need to be supplied in the [plink2](https://www.cog-genomics.org/plink/2.0/formats) format which includes 3 files: `data.pgen`, `data.psam`, `data.pvar`
 
-### Plink2 pfiles
-  - This file will be important for: 
-    - Comparing reported sexes with SNP-genotype predicted sexes
-    - Comparing reported ancestries with 1000 Genomes-projected ancestry predictions
-    - Creating a per-individual meta-data file for use in WG3 (eQTL detection)
+> #### IMPORTANT
+>
+> In particular, the `data.psam` file needs to be in a specific format since it will be important for: 
+>   - Comparing reported sexes with SNP-genotype predicted sexes
+>   - Comparing reported ancestries with 1000 Genomes-projected ancestry predictions
+>   - Creating a per-individual meta-data file for use in WG3 (eQTL detection)
 
-  - Contains following columns white-spaced separated with column names in [plink](https://www.cog-genomics.org/plink/2.0/formats#psam) format
 
-  - Here is an example psam file:
+The psam should look like this (and requires these headings):
 
-    |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| Genotype_Platform |	Array_Available |	WGS_Available |	WES_Available |	Age |	Age_Range |	Study |
-    |------|--------|--------|-------|---------|-------------------|---------|------|---------|--------|-------|--------|--------|
-    | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	78 |	70 |	OneK1K|
-    |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray |	Y	| N |	N |	81	| 80 |	OneK1K |
-    |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	89 |	80 |	OneK1K |
-    |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	56 |	50 |	OneK1K |
-    |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| Y	| N |	N |	53	| 50 |	OneK1K |
-    |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray |	Y |	N |	N |	63 |	60 |	OneK1K |
-    |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| Y |	N |	N |	76 |	70 |	OneK1K |
-    |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... | ... |
 
-    - **#FID**: Family ID
-    - **IID**: Within-family ID
-    - **PAT**: Within-family ID of father ('0' if father isn't in dataset)
-    - **MAT**: Within-family ID of mother ('0' if mother isn't in dataset)
-    - **SEX**: Sex code ('1' = male, '2' = female, '0' = unknown)
-    - **Provided_Ancestry**: reported ancestry. If you don't know, you can fill this with any character string. ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian)
-    - **Genotype_Platform**: array genotyping was done on
-    - **Array_Available** ('Y' or 'N'; whether gsa array data is available)
-    - WGS_Available ('Y' or 'N'; whether whole genome sequencing is available)
-    - WES_Available ('Y' or 'N'; whether whole exome sequencing is available)
-    - Age (age in years of integer)
-    - Age_Range (age in decades - lower bound)
-    - Study (name of the study this donor was included in)
-  - *Any additional metadata can be added as additional columns*
+   |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| genotyping_platform |	WGS_Available |	WES_Available |	Age |	Age_Range |	Study |
+   |------|--------|--------|-------|---------|-------------------|---------|---------|--------|-------|--------|--------|
+   | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	78 |	70 |	OneK1K|
+   |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray |	 N |	N |	81	| 80 |	OneK1K |
+   |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	89 |	80 |	OneK1K |
+   |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	56 |	50 |	OneK1K |
+   |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	|  N |	N |	53	| 50 |	OneK1K |
+   |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray |		N |	N |	63 |	60 |	OneK1K |
+   |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	76 |	70 |	OneK1K |
+   |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... |
+
+Key for column contents:
+   - **#FID**: Family ID
+   - **IID**: Within-family ID
+   - **PAT**: Within-family ID of father ('0' if father isn't in dataset)
+   - **MAT**: Within-family ID of mother ('0' if mother isn't in dataset)
+   - **SEX**: Sex code ('1' = male, '2' = female, '0' = unknown)
+   - **Provided_Ancestry**: reported ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian). If you don't know, you can fill this with any character string. 
+   - **genotyping_platform**: array genotyping was done on
+   - **wgs_available**: 'Y' or 'N'; whether whole genome sequencing is available
+   - **wes_available**: 'Y' or 'N'; whether whole exome sequencing is available
+   - **age**: age in years of integer
+   - **age_range**: age in decades - lower bound
+   - **Study**: name of the study this donor was included in
+   - *Any additional metadata can be added as additional columns*
 
 # Required Software
 
-Here is a table listing all the required software to run this pipeline:
-
-| Software   |
-|:--------|
-| Singularity Image  |
-| Snakemake |
-| scipy | 
-
-
-
-Please see below for additional details on acquiring these software pieces:
-
 ### Singularity Image
 
-- You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel free to open an issue and we can find another solution. To install the singularity bucket with the pipeline:
-    1. Make a directory where you want to house the pipeline 
-    1. Move to the directory that you just make to house the pipeline
-    1. Download the singularity bucket from singularity hub. You will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
-          ```bash
-          wget https://www.dropbox.com/s/xlcj5f1ujnzibw0/WG1-pipeline-QC_imputation.sif
-          ```
-    1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
-          ```bash
-          singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_imputation.sif .
-          ```
-        - If you want to follow along with our test dataset, also run the following to get the test dataset from the image to your local directory:
+You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) image (has all softwares needed for the pipeline installed for consistency across different systems). Most HPCs have [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) installed so you should be able to run [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) images without any issue. If you are unsure, try running `singularity --help`. If [Singularity](https://singularity.lbl.gov/archive/docs/v2-2/index.html) is not installed on your HPC, reach out to your system administrators and see if they can install it. Otherwise, feel reach out to us and we can find another solution. 
 
-          ```
-          singularity run --bind <absolute_directory_path> --app test_dataset WG1-pipeline-QC_imputation.sif .
-          tar -xzf ImputationTestDataset.tar.gz
-          ```
-        - ***Note:*** the pipeline assumes that the files are in the same directory as the singularity image so it is important that you do not copy them to a different location - follow the instructions above and you shouldn't have any issues
+
+1. Download the singularity image (~6Gb)with the following command:
+
+  ```bash
+  wget https://www.dropbox.com/s/xlcj5f1ujnzibw0/WG1-pipeline-QC_imputation.sif
+  ```
+
+2. Next, please set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
+
+  ```bash
+  singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_imputation.sif .
+  ```
+
+> #### IMPORTANT
+>
+> The pipeline expects certain files pulled from the image to be in the same directory as the singularity image so you will have to rerun the setup steps if you move the image
+
+
+*Optional*
+  
+  If you want to test the pipeline on your system you can use the test dataset we have provided in the image.run the following to get the test dataset from the image to your local directory:
+
+  ```
+  singularity run --bind <absolute_directory_path> --app test_dataset WG1-pipeline-QC_imputation.sif .
+  tar -xzf ImputationTestDataset.tar.gz
+  ```
 
 
 ### Install Snakemake
-You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and scipy to run the pipeline. You can either use a conda environment that we have prepared with all the requirements (recommended) or install these yourself. The conda environment yaml (`snakemake.yaml`) should have been copied into your local directory when you set up the singularity image above.
+You will also need [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) and scipy to run the pipeline. We highly recommend you use th conda environment that we have prepared with all the requirements. The conda environment yaml (`snakemake.yaml`) should have been copied into your local directory when you set up the singularity image above.
 
 To make a conda environment from this yaml, you can run:
 
