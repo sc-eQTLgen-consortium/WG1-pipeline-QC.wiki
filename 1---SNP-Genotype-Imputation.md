@@ -146,12 +146,20 @@ If you would prefer to install snakemake and scipy yourself, you can follow the 
 # SNP Genotype Preprocessing
 Here's an outline of the general steps that will be taken by this pipeline:
 
-<img width="400" alt="overall_steps-01" src="https://user-images.githubusercontent.com/44268007/131951722-ea3eb43b-83d5-4a2c-9091-31bfb1f486de.png">
+<img width="300" alt="overall_steps-01" src="https://user-images.githubusercontent.com/44268007/131951722-ea3eb43b-83d5-4a2c-9091-31bfb1f486de.png">
 
 
 
 ## Preparing to Run the Pipeline
-1. The first step is to copy the PreImputation.yaml from the pipeline directory to a working directory and edit it based on your system, directories and setup
+1. The first step is to copy the PreImputation.yaml from the pipeline directory to a working directory and edit it based on your system, directories and setup. The contents of this file are use to pass arguments to the pipeline.
+
+There are only five parameters that need user-input:
+  - **ref_dir**: the directory to the 1000G hg38 reference that you downloaded in the [Reference](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#reference) section
+  - **singularity_image**: path to the singularity image
+  - **plink_dir**: directory to your reference SNP genotype plink2 files
+  - **bind_paths**
+  - **output_dir**
+
     - [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) uses the contents of this file for running all the steps of the pipeline
 1. Then you will need to edit the contents of this file to reflect the file locations on your system
     - This file has all the parameters that you can change for the pipeline. However, most of the parameters shouldn't require editing so we have organized them into 2 main categories:
@@ -160,7 +168,7 @@ Here's an outline of the general steps that will be taken by this pipeline:
       <img width="1255" alt="Screen Shot 2021-01-15 at 7 52 10 am" src="https://user-images.githubusercontent.com/44268007/111925330-8a343100-8afc-11eb-9b36-0ba57a46bf71.png">
 
 
-      - Parameters that may be changed if memory errors arise or based on user prefereces
+      - Parameters that may be changed if memory errors arise or based on user preferences
 
     - Within each of these categories, we also have separated the arguments for each software into separate sections for clarity
 
