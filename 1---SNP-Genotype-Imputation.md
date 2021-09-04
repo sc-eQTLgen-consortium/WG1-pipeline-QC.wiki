@@ -9,7 +9,7 @@ This table illustrates the input that the pipeline requires to run and whether i
 
 | Input                                      | Category    | User-provided       | Developer-provided |
 |:-------------------------------------------|:-----------:|:-------------------:|:------------------:|
-| Reference genotype plink2 pfiles (on hg19) | Study Data  | :heavy_check_mark:  | ✖️<br />(Example dataset provided) |
+| Genotyped SNPs plink2 pfiles (on hg19)     | Study Data  | :heavy_check_mark:  | ✖️<br />(Example dataset provided) |
 | 1000G hg38 imputation reference            | Reference   | ✖️                   | :heavy_check_mark: |
 | Singularity image                          | Software    | ✖️                   | :heavy_check_mark: |
 | Snakemake                                  | Software    | ✖️                   | :heavy_check_mark: |
