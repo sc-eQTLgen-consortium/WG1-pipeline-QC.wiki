@@ -447,8 +447,8 @@ The most important directories and results are:
 - The files in `vcf_merged_by_ancestries` and `vcf_all_merged` will likely be used (after further processing) for eQTL detection by WG3
 
 
-Congrats! You have successfully completed the first step for the sceQTL-Gen Consortium. Now you can move on to [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal).
-  
+### :tada: **Congrats!** :tada: You have successfully completed the first step for the sceQTL-Gen Consortium. Now you can move on to [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal).
+   
 
 
 # Common Errors and How to Fix Them
