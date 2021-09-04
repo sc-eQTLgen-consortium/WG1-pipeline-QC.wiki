@@ -1,8 +1,6 @@
 If you have any questions or issues while running the pipeline, feel free to open an [issue](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/issues) or directly email Drew Neavin (d.neavin @ garvan.org.au).
 
 # Background and Introduction
-Im
-
 In preparation for sceQTL detection as part of the sceQTL-Gen consortium, we want to ensure that all the genotypes have been imputed using the same reference, imputation method and processing steps. The imputed SNP genotypes will also be needed for demultiplexing and doublet removal. To that end, we have put together instructions for processing and imputing SNP genotype data using [eagle](https://alkesgroup.broadinstitute.org/Eagle/#x1-320005.3.2) for phasing and [minimac4](https://genome.sph.umich.edu/wiki/Minimac4) for imputation with the [1000G hg38 reference](https://www.internationalgenome.org/data-portal/data-collection/30x-grch38).
 
 
@@ -263,10 +261,10 @@ results/
 └── pca_sex_checks
 ```
 
-Now comes the part where we need to get your input. The files that would report if there were any discrepancies between the reported and SNP-predicted sex and ancestry are in the `pca_sex_checks` directory. 
+Now comes the part where we need to get your input. The `pca_sex_checks` directory will have files that will contain any discrepancies between the reported and SNP-predicted sex and ancestry. 
 
-Let's first look at the sex prediction descrepency:
-  - Our `check_sex_update_remove.tsv` file has one individual with non-matching information - we provided that the individuals sex was male (1) but the SNP-based prediction was female (2):
+Let's first look at the sex prediction discrepancy:
+  - Our `check_sex_update_remove.tsv` file has one individual with non-matching information - we provided that the sex of this individual was male (1) but the SNP-based prediction was female (2):
 
     |#FID  |  IID   |  PEDSEX | SNPSEX | STATUS | F   |    UPDATE/REMOVE/KEEP|
     |---|----------|------|----------|--------|----------------------|-------------------|
@@ -277,7 +275,7 @@ Let's first look at the sex prediction descrepency:
     - `REMOVE` will remove the individual from downstream analysis
     - `KEEP` will keep the original manually-reported assignment
 
-  - Upon checking our records, we can see that this was a manual entry issue and we will update to the SNP-predicted sex. So we type `UPDATE` int the `UPDATE/REMOVE/KEEP` column of the `check_sex_update_remove.tsv` file:
+  - Upon checking our records, we can see that this was a manual entry mistake and we will update to the SNP-predicted sex. So we type `UPDATE` int the `UPDATE/REMOVE/KEEP` column of the `check_sex_update_remove.tsv` file:
 
      |#FID  |  IID   |  PEDSEX | SNPSEX | STATUS | F   |    UPDATE/REMOVE/KEEP|
      |---|----------|------|----------|--------|----------------------|-------------------|
@@ -286,36 +284,71 @@ Let's first look at the sex prediction descrepency:
 
 Let's next move on to the discrepancies between the user-provided and SNP-predicted ancestries. 
 
-  - The `ancestry_update_remove.tsv` file in the `pca_sex_checks` directory has one individual with non-matching information - we provided that the individuals ancestry was South Asian (SAS) and the SNP-predicted ancestry was European (EUR). There is also an empty field for our decision to be entered:
+  - The `ancestry_update_remove.tsv` file in the `pca_sex_checks` directory has one individual with non-matching information - we provided that the ancestry of the individual was South Asian (SAS) and the SNP-predicted ancestry was European (EUR). There is also an empty field for our decision to be entered:
 
     |#FID  |  IID   |  PAT |    MAT   |  SEX   |  Provided_Ancestry   |    PCA_Assignment | UPDATE/REMOVE/KEEP|
     |---|----------|------|----------|--------|----------------------|-------------------|-------------------|
     | 349  |   350  |   0  |     0    |   1    |   SAS   |  EUR|
 
-  - There is also a figure that demonstrates where each of the individuals from the vcf file sits within the 1000G reference PCA space. The left panel has all the individuals from the 1000G reference colored by ancestry, the middle panel has the individuals from our dataset colored by the predicted ancestry and the right panel has the individuals from our dataset colored by whether the provided and predicted ancestries match:
+  - There is also a figure that demonstrates where each of the individuals from the vcf file sit within the 1000G reference PCA space. The left panel has all the individuals from the 1000G reference colored by ancestry, the middle panel has the individuals from our dataset colored by the predicted ancestry and the right panel has the individuals from our dataset colored by whether the provided and predicted ancestries match:
 
     ![Ancestry_PCAs](https://user-images.githubusercontent.com/44268007/105093939-6734d300-5af3-11eb-8a9f-d51d6a8f5f10.png)
 
-  - We can see the individual who was recorded as SAS but was predicted to be from EUR ancestry (colored in maroon on the right panel). This figure should help when making decisions about the individuals where the provided and SNP-based ancestries do not match. Since the individual is clearly similar to the EUR ancestry cluster from 1000G, we want to update this individual to the SNP-predicted ancestry so we will type `UPDATE` in the `UPDATE/REMOVE/KEEP` column:
+  - The individual who was recorded as SAS but was predicted to be from EUR ancestry is colored in maroon on the right panel. Since the individual is similar to the EUR ancestry cluster from 1000G, we want to update this individual to the SNP-predicted ancestry so we will type `UPDATE` in the `UPDATE/REMOVE/KEEP` column:
 
     |#FID  |  IID   |  PAT |    MAT   |  SEX   |  Provided_Ancestry   |    PCA_Assignment | UPDATE/REMOVE/KEEP|
     |---|----------|------|----------|--------|----------------------|-------------------|-------------------|
     | 349  |   350  |   0  |     0    |   1    |   SAS   |  EUR| UPDATE |
 
 
-## Running the Pipeline - Updating sex and ancestry
-1. Now that we have provided the manual information that is required, we can run the steps to update our sex and ancestries based on our decisions. Let's first take a look at the additional steps that will be run:
-      ```bash
-      snakemake \
-          --snakefile $IMPUTATION_SNAKEFILE \
-          --configfile $IMPUTATION_CONFIG \
-          --dryrun \
-          --cores 1 \
-          --reason
-      ```
-    - The result should show you all the jobs that snakemake will run:
+## Running the Pipeline - Final Run
 
-        <img width="350" alt="Screen Shot 2021-01-20 at 8 06 46 am" src="https://user-images.githubusercontent.com/44268007/105096071-7c5f3100-5af6-11eb-972a-02541d2280ed.png">
+Now that we have provided the manual information that is required, we can run the rest of the pipeline which will 1) update the variant locations to the hg38 reference, 2) filter for high quality variants and individuals, 3) phase the data, 4) impute the data and 5) do some post-imputation processing of the results.
+
+1. Let's first do another dry run which will start an interactive prompt to see what ancestral populations you want to impute and what minor allele frequency you would like to use for that population.
+
+    ```bash
+    snakemake \
+      --snakefile $IMPUTATION_SNAKEFILE \
+      --configfile $IMPUTATION_CONFIG \
+      --dryrun \
+      --cores 1 \
+      --reason
+    ```
+
+    You should be entered into an interactive prompt. With the test dataset, it looks like this:
+    
+    ```
+    You have 14 individuals from EUR ancestry.
+    Would you like to impute for this ancestral population? (yes/no)
+    ```
+
+    Then you need to answer if you want that ancestral population to undergo imputation. In our case, we answer `yes` and it provides another prompt:
+
+    ```
+    What minor allele frequency filtering would you like to use for the pre-imoutation processing for the EUR ancestry group.
+    A value of 0.05 removes SNPs with < 5% minor alleles from the analysis.
+    For no filtering use 0.
+    (0-1)
+    ```
+
+    In our case, we enter `0` since we have a small sample size and don't want to overfilter the data too much before imputation. Most groups will have much larger samples sizes so we anticipate 0.03 (3%) to 0.05 (5%) to be the most frequently used thresholds.
+
+
+    > #### IMPORTANT
+    >
+    > If you didn't fill out your  `check_sex_update_remove.tsv` and `ancestry_update_remove.tsv` files correctly, you will get an error message and the pipeline won't run and will provide the following message:
+    >
+    > *The column names of your psam file are not correct.*
+    > *They should be: '#FID', 'IID', 'PAT', 'MAT', 'SEX', 'Provided_Ancestry','genotyping_platform', 'array_available', 'wgs_available','wes_available', 'age', 'age_range', 'Study'.*
+    > *If the names look the same, check that the file is tab separated, without any spaces or other weird characters.*
+    > 
+    > *Exiting.*
+
+
+    The result should show you all the jobs that snakemake will run:
+
+      <img width="350" alt="Screen Shot 2021-01-20 at 8 06 46 am" src="https://user-images.githubusercontent.com/44268007/132081876-71439fb1-362d-4cfe-90ca-7f507fa9a909.png">
 
 1. Let's also take a look at how those new jobs fit in with the steps that we already ran:
     ```bash
@@ -327,9 +360,8 @@ Let's next move on to the discrepancies between the user-provided and SNP-predic
             > dag2.svg
     ```
 
-    - The resulting image will show jobs that are completed in dashed lines and those that still need to be run in solid lines. This will be saved to your current directory:
+    - The resulting image will show jobs that are completed in dashed lines and those that still need to be run in solid lines. This will be saved to your current directory. It's quite a busy image so you can open it [here](https://user-images.githubusercontent.com/44268007/132082026-ad2ea5ea-e979-4382-987b-7f928938fe65.png) if you want to take a look at it.
 
-    <img width="350"  src="https://user-images.githubusercontent.com/44268007/105097520-a31e6700-5af8-11eb-8c81-ae5c0b73c8be.png">
 
 
 1. Next, let's run those two new jobs:
@@ -358,85 +390,65 @@ Let's next move on to the discrepancies between the user-provided and SNP-predic
       > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
 
-    - This step should be quite quick - should only take 2 minutes for the test dataset and not much longer for larger datasets
+## Ruesults!
+After running those jobs, you should be done! 
+
+You should have the following results directories:
+
+  ```bash
+  results/
+  ├── check_sex
+  ├── common_snps
+  ├── crossmapped
+  ├── crossmapped_sorted
+  ├── eagle_prephasing
+  ├── filter_preimpute_vcf
+  ├── genotype_donor_annotation
+  ├── harmonize_hg38
+  ├── het
+  ├── het_filter
+  ├── indiv_missingness
+  ├── minimac_imputed
+  ├── pca_projection
+  ├── pca_sex_checks
+  ├── separate_indivs
+  ├── split_by_chr
+  ├── subset_ancestry
+  ├── update_sex_ancestry
+  ├── vcf_4_demultiplex
+  ├── vcf_all_merged
+  ├── vcf_fixref_hg38
+  └── vcf_merged_by_ancestries
+  ```
+
+The most important directories and results are:
+  ```bash
+  results/
+  ├── genotype_donor_annotation
+  │   ├── combined_individuals.tsv
+  │   ├── EUR_individuals.tsv
+  │   └── genotype_donor_annotation.tsv
+  ├── vcf_4_demultiplex
+  │   ├── imputed_hg38_R2_0.3_MAF0.05_exons_sorted.vcf
+  │   └── imputed_hg38_R2_0.3_MAF0.05_exons_sorted.vcf.idx
+  ├── vcf_all_merged
+  │   ├── imputed_hg38_R2_0.3_MAF0.05_exons_complete_cases.recode.vcf
+  │   ├── imputed_hg38_R2_0.3_MAF0.05_exons.recode.vcf
+  │   ├── imputed_hg38_R2_0.3_MAF0.05.vcf.gz
+  │   ├── imputed_hg38.vcf.gz
+  │   └── imputed_hg38.vcf.gz.csi
+  └── vcf_merged_by_ancestries
+      ├── EUR_imputed_hg38.vcf.gz
+      └── EUR_imputed_hg38.vcf.gz.csi
+  ```
+
+- The `genotype_donor_annotation.tsv` has been formatted to be used by WG3 for eQTL detection
+- The files in `vcf_4_demultiplex` will be input for the next step - [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal)
+- The files in `vcf_merged_by_ancestries` and `vcf_all_merged` will likely be used (after further processing) for eQTL detection by WG3
 
 
-## Running the Pipeline - Manual Minor Allele Frequency Selections
-So now the pipeline has updated, removed or kept the original coding for the sex and ancestry of the individuals based on your selections. The pipeline has also pulled out each of the broad ancestry groups that you have in your dataset. Now, we have to choose the minor allele frequency that we would like to filter out before running the next steps. The minor allele frequency will depend the number individuals are in your dataset in each ancestry supergroup. For example, if you have one or small number of individuals in an ancestry supergroup but still want to include them for downstream processing, it doesn't make much sense to filter based on a minor allele frequency because all the homozygous SNPs will be filtered out. 
-
-We recommend a minor allele frequency of 1% (0.01) for most large datasets where there are a large number of individuals in each ancestry supergroup. This will help to maintain consistency across the sceQTLGen Consortium Groups. However this will be dataset specific so feel free to reach out if you have any questions about the best threshold to set.
-
-to set the minor allele frequency for each ancestry supergroup:
-1. You will need to edit the `update_sex_ancestry/uniq_acestries.tsv` file by putting your minor allele frequency selections in the second column labeled `maf_threshold` which looks like:
-    |unique_ancestry  |  maf_threshold   |
-    |---|----------|
-    |EUR  |     |
-
-
-    - The field can be a number between 0 and 1 (0 means that no filtering will be done). A minor allele frequency of 1% would be coded as 0.01, 3% as 0.03 etc. For example, your finalized file may look like this:
-              |unique_ancestry  |  maf_threshold   |
-        |---|----------|
-        |EUR  |    0.03 |
-
-
-
-
-Once you have set this parameter, you will be ready to run the final steps of the imputation pre-processing.
-
-
-## Running the Pipeline - Final QC and vcf production
-1. Alright, now it is time to run the remaining jobs which will do all the remaining QC steps and also produce a vcf that is ready to submit to the [Sanger Imputation Server](https://imputation.sanger.ac.uk/). Let's take a look at the remaining jobs to be run:
-      ```bash
-      snakemake \
-          --snakefile $IMPUTATION_SNAKEFILE \
-          --configfile $IMPUTATION_CONFIG \
-          --dryrun \
-          --cores 1 \
-          --reason
-      ```
-    ![Screen Shot 2021-01-20 at 10 46 56 am](https://user-images.githubusercontent.com/44268007/105109632-d965e180-5b0c-11eb-9068-a2dd9acf3135.png)
-    - The number of jobs listed here will be dependent on the number of unique super population ancestry groups you have. This is the number required for one supergroup but you will have over 200 for 2 and so on.
-
-1. Let's take a look at how all of those jobs relate to one another:
-    ```bash
-    snakemake \
-        --snakefile $IMPUTATION_SNAKEFILE \
-        --configfile $IMPUTATION_CONFIG \
-        --dag | \
-        dot -Tsvg \
-            > dag3.svg
-    ```
-    - The result from this is quite complicated because it includes each job for each chromosome so we won't show it here but you can take a look at it if you're interested: https://user-images.githubusercontent.com/44268007/105111393-b806f480-5b10-11eb-8c53-6a548f41cc44.png
-
-1. Ok, now we can run the remaining jobs. If you are using a conda environment to run snakemake, you may need to set some OpenBLAS variables for these steps to run effectively - otherwise, you may get segmentation faults of these jobs. See the [Common Errors and How to Fix Them section](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#common-errors-and-how-to-fix-them) about how to set those variables.
-    - *** Remember that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
-    ```bash
-    nohup \
-      snakemake \
-        --snakefile $IMPUTATION_SNAKEFILE \
-        --configfile $IMPUTATION_CONFIG \
-        --rerun-incomplete \
-        --jobs 20 \
-        --use-singularity \
-        --restart-times 2 \
-        --keep-going \
-        --cluster \
-            "qsub -S /bin/bash \
-            -q short.q \
-            -r yes \
-            -pe smp {threads} \
-            -l tmp_requested={resources.disk_per_thread_gb}G \
-            -l mem_requested={resources.mem_per_thread_gb}G \
-            -e $LOG \
-            -o $LOG \
-            -j y \
-            -V" \
-      > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
-    ```
-    - At the end of running these jobs, you should have a number of new directories with each of the QC steps. The final vcf for the [Sanger Imputation Server](https://imputation.sanger.ac.uk/) will be in `results_dir/vcf/files4submission/`. You should have three files in this directory:
-        - `individual_sexes.tsv`: file containing the sexes of each individual which are necessary for X chromosome imputation
-        - `QC_filtered_sorted_chr_updated.vcf.gz`: vcf containing QC filtered genotypes for all individuals
-        - `QC_filtered_sorted_chr_updated.vcf.gz.csi`: index for the vcf
+Congrats! You have successfully completed the first step for the sceQTL-Gen Consortium. Now you can move on to [Demultiplexing and Doublet Removal](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal).
+  
 
 
 # Common Errors and How to Fix Them
