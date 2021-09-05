@@ -20,10 +20,23 @@ We will be using the [1000G hg38 reference](https://www.internationalgenome.org/
 
 ```bash
 wget https://www.dropbox.com/s/l60a2r3e4vo78mn/eQTLGenImpRef.tar.gz
-wget https://www.dropbox.com/s/l60a2r3e4vo78mn/eQTLGenImpRef.tar.gz.md5
+wget https://www.dropbox.com/s/eci808v0uepqgcz/eQTLGenImpRef.tar.gz.md5
 ```
 
-After downloading the reference, it is best to make sure the md5sum of the `eQTLGenImpRef.tar.gz` file matches the md5sum in the `eQTLGenImpRef.tar.gz.md5`. Then, unpack the contents of the file:
+After downloading the reference, it is best to make sure the md5sum of the `eQTLGenImpRef.tar.gz` file matches the md5sum in the `eQTLGenImpRef.tar.gz.md5`:
+
+```bash
+md5sum eQTLGenImpRef.tar.gz > downloaded_eQTLGenImpRef.tar.gz.md5
+diff -q eQTLGenImpRef.tar.gz.md5 downloaded_eQTLGenImpRef.tar.gz.md5
+```
+
+which should return:
+
+```bash
+Files eQTLGenImpRef.tar.gz.md5 and downloaded_eQTLGenImpRef.tar.gz.md5 are identical
+```
+
+If you get anything else, the download was probably incomplete and you should try to download the file again. Then, unpack the contents of the file:
 
 ```bash
 tar xvzf eQTLGenImpRef.tar.gz
@@ -45,7 +58,7 @@ hg38
 ## Data
 _We have provided a test dataset that can be used to test the pipeline and we have built it in to the singularity image (below). It will be used for the example below and can be used to test the pipeline._
 
-For your own dataset, you will need to make sure you have all the following files in the correct formats. You can check the test dataset for an example._
+For your own dataset, you will need to make sure you have all the following files in the correct formats. You can check the test dataset for an example.
 
 ### Plink2 reference SNP genotype pfiles
 Your reference SNP genotype data will need to be supplied in the [plink2](https://www.cog-genomics.org/plink/2.0/formats) format which includes 3 files: `data.pgen`, `data.psam`, `data.pvar`
@@ -107,6 +120,14 @@ You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2
 
   ```bash
   wget https://www.dropbox.com/s/xlcj5f1ujnzibw0/WG1-pipeline-QC_imputation.sif
+  wget https://www.dropbox.com/s/1dwd4prl05krd14/WG1-pipeline-QC_imputation.sif.md5
+  ```
+
+  Again, please make sure that the image is uncorrupted by comparing the md5sum
+
+  ```bash
+  md5sum WG1-pipeline-QC_imputation.sif > downloaded_WG1-pipeline-QC_imputation.sif.md5
+  diff -q WG1-pipeline-QC_imputation.sif.md5 downloaded_WG1-pipeline-QC_imputation.sif.md5
   ```
 
 2. Next, please set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
