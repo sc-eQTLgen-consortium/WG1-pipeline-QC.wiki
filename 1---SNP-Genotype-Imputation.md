@@ -52,7 +52,16 @@ Your reference SNP genotype data will need to be supplied in the [plink2](https:
 
 > #### IMPORTANT
 >
-> In particular, the `data.psam` file needs to be in a specific format since it will be important for: 
+> Your chromosome encoding in the `data.pvar` file must **not** use 'chr'.
+> For example, chromosome 1 would be encoded as '1', not 'chr1'.
+> The pipeline will check for this before running and will not run if it finds 'chr' chromsome encoding.
+
+
+
+
+> #### IMPORTANT
+>
+> The `data.psam` file needs to be in a specific format since it will be important for: 
 >   - Comparing reported sexes with SNP-genotype predicted sexes
 >   - Comparing reported ancestries with 1000 Genomes-projected ancestry predictions
 >   - Creating a per-individual meta-data file for use in WG3 (eQTL detection)
@@ -346,9 +355,15 @@ Now that we have provided the manual information that is required, we can run th
     > *Exiting.*
 
 
-    The result should show you all the jobs that snakemake will run:
+    After the manual entries, you should see the following jobs will be run by the pipeline:
 
       <img width="350" alt="Screen Shot 2021-01-20 at 8 06 46 am" src="https://user-images.githubusercontent.com/44268007/132081876-71439fb1-362d-4cfe-90ca-7f507fa9a909.png">
+
+    > #### NOTE
+    >
+    > Your responses to the manual entry steps are saved to a file to be used downstream. If you made an error in the manual entry or want to change your responses, you can either edit the file directly or delete it and run the dryrun command again to enter new answers.
+    >
+    > The file is located at `results/pca_sex_checks/ancestry_mafs.tsv`
 
 1. Let's also take a look at how those new jobs fit in with the steps that we already ran:
     ```bash
