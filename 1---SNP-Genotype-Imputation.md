@@ -147,7 +147,7 @@ You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2
 
   ```
   singularity run --bind <absolute_directory_path> --app test_dataset WG1-pipeline-QC_imputation.sif .
-  tar -xzf ImputationTestDataset.tar.gz
+  tar -xzf ImputationTestDataset_plink.tar.gz
   ```
 
 
