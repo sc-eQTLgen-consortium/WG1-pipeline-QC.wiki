@@ -426,7 +426,7 @@ Now that we have provided the manual information that is required, we can run th
       > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
 
-## Ruesults!
+## Results!
 After running those jobs, you should be done! 
 
 You should have the following results directories:
