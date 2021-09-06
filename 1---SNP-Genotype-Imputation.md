@@ -119,7 +119,7 @@ You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2
 1. Download the singularity image (~6Gb)with the following command:
 
   ```bash
-  wget https://www.dropbox.com/s/xlcj5f1ujnzibw0/WG1-pipeline-QC_imputation.sif
+  wget https://www.dropbox.com/s/bfjod76xojh9ph6/WG1-pipeline-QC_imputation.sif
   wget https://www.dropbox.com/s/1dwd4prl05krd14/WG1-pipeline-QC_imputation.sif.md5
   ```
 
