@@ -367,7 +367,7 @@ Now that we have provided the manual information that is required, we can run th
 
     > #### IMPORTANT
     >
-    > If you didn't fill out your  `check_sex_update_remove.tsv` and `ancestry_update_remove.tsv` files correctly, you will get an error message and the pipeline won't run and will provide the following message:
+    > If you didn't fill out your  `check_sex_update_remove.tsv` and `ancestry_update_remove.tsv` files correctly, you will get an error message and the pipeline won't run until you provide the correct input files. You will receive the following message:
     >
     > *The column names of your psam file are not correct.*
     > *They should be: '#FID', 'IID', 'PAT', 'MAT', 'SEX', 'Provided_Ancestry','genotyping_platform', 'array_available', 'wgs_available','wes_available', 'age', 'age_range', 'Study'.*
