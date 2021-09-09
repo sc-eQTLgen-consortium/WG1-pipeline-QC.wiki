@@ -23,7 +23,6 @@ Here is a table of the input you will need:
 
 | Input   | Example Included with Test Data? |
 |:--------|:-------------:|
-| hg38 fasta reference  | No    |
 | Sample Table tsv | Yes |
 | Cellranger output directory | Yes |
 | Reference genotypes vcf| Yes |
@@ -31,13 +30,29 @@ Here is a table of the input you will need:
 
 For more detailed instructions for each required input, please see below
 
-### hg38 fasta reference
-
-- An hg38 fasta reference can be obtained from ENSEMBL. Instructions on how to download a fasta reference from ENSEMBL are available on the [Additional References](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/Additional-Resources#fasta-reference) tab.
-
 ### Data
 
-_We have provided a test dataset that contains one pool of a 10x run. This dataset will be used for all example steps below. The gzipped directory that contains all the required files can be downloaded from https://www.dropbox.com/s/3oujqq98y400rzz/TestData4PipelineFull.tar.gz and can be easily downloaded on the command line with `wget`. This gzipped directory is ~40Gb. If you don't want to download such a large amount of data, we have included a significantly down-sized and sub-sampled version of this dataset provided in the Singularity image (in the [Required Software](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-software) section below). However, please be aware that the smaller dataset will not provide the expected results due to the downsampling but will enable the pipeline to be tested faster._
+_We have provided a test dataset that contains one pool of a 10x run. This dataset will be used for all example steps below. The gzipped directory that contains all the required files can be downloaded. This gzipped directory is ~40Gb. If you don't want to download such a large amount of data, we have included a significantly down-sized and sub-sampled version of this dataset provided in the Singularity image (in the [Required Software](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-software) section below). However, please be aware that the smaller dataset will not provide the expected results due to the downsampling but will enable the pipeline to be tested faster. If you want the complete test dataset, use these download instructions:_
+
+```bash
+wget https://www.dropbox.com/s/3oujqq98y400rzz/TestData4PipelineFull.tar.gz
+wget https://www.dropbox.com/s/5n7u723okkf5m3l/TestData4PipelineFull.tar.gz.md5
+```
+
+
+After downloading the tar.gz directory, it is best to make sure the md5sum of the `TestData4PipelineFull.tar.gz` file matches the md5sum in the `TestData4PipelineFull.tar.gz.md5`:
+
+```bash
+md5sum TestData4PipelineFull.tar.gz > downloaded_TestData4PipelineFull.tar.gz.md5
+diff -q TestData4PipelineFull.tar.gz.md5 downloaded_TestData4PipelineFull.tar.gz.md5
+```
+
+which should return:
+
+```bash
+Files TestData4PipelineFull.tar.gz.md5 and downloaded_TestData4PipelineFull.tar.gz.md5 are identical
+```
+
 
 Here is the structure of the unzipped TestData4PipelineFull directory (downloaded from dropbox):
 
@@ -152,8 +167,22 @@ Please see below for additional details on acquiring these software pieces:
       1. Download the singularity bucket from singularity hub. You will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
           wget https://www.dropbox.com/s/up4z83vlex34w9u/WG1-pipeline-QC_wgpipeline.sif
+          wget https://www.dropbox.com/s/4fzxah1vjcqbmm8/WG1-pipeline-QC_wgpipeline.sif.md5
           ```
 
+          After downloading the reference, it is best to make sure the md5sum of the `eQTLGenImpRef.tar.gz` file matches the md5sum in the 
+          `eQTLGenImpRef.tar.gz.md5`:
+
+          ```bash
+          md5sum WG1-pipeline-QC_wgpipeline.sif > downloaded_WG1-pipeline-QC_wgpipeline.sif.md5
+          diff -q WG1-pipeline-QC_wgpipeline.sif.md5 downloaded_WG1-pipeline-QC_wgpipeline.sif.md5
+          ```
+
+          which should return:
+
+          ```bash
+          Files WG1-pipeline-QC_wgpipeline.sif.md55 and downloaded_WG1-pipeline-QC_wgpipeline.sif.md5 are identical
+          ```
       1. Set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
           ```bash
           singularity run --bind <absolute_directory_path> --app setup WG1-pipeline-QC_wgpipeline.sif .
