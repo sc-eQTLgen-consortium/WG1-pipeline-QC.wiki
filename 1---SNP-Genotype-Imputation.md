@@ -27,7 +27,7 @@ After downloading the reference, it is best to make sure the md5sum of the `eQTL
 
 ```bash
 md5sum eQTLGenImpRef.tar.gz > downloaded_eQTLGenImpRef.tar.gz.md5
-diff -q eQTLGenImpRef.tar.gz.md5 downloaded_eQTLGenImpRef.tar.gz.md5
+diff -s eQTLGenImpRef.tar.gz.md5 downloaded_eQTLGenImpRef.tar.gz.md5
 ```
 
 which should return:
@@ -127,7 +127,7 @@ You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2
 
   ```bash
   md5sum WG1-pipeline-QC_imputation.sif > downloaded_WG1-pipeline-QC_imputation.sif.md5
-  diff -q WG1-pipeline-QC_imputation.sif.md5 downloaded_WG1-pipeline-QC_imputation.sif.md5
+  diff -s WG1-pipeline-QC_imputation.sif.md5 downloaded_WG1-pipeline-QC_imputation.sif.md5
   ```
 
 2. Next, please set up the pipeline with the following command; you will need to provide an absolute directory path to allow singularity to find the correct directories - this must be a directory somewhere above where you current working directory or the current working directory itself:
