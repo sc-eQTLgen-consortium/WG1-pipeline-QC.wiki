@@ -120,7 +120,7 @@ You will also need the [Singularity](https://singularity.lbl.gov/archive/docs/v2
 
   ```bash
   wget https://www.dropbox.com/s/bfjod76xojh9ph6/WG1-pipeline-QC_imputation.sif
-  wget https://www.dropbox.com/s/1dwd4prl05krd14/WG1-pipeline-QC_imputation.sif.md5
+  wget https://www.dropbox.com/s/nqm1hv22o1lsob0/WG1-pipeline-QC_imputation.sif.md5
   ```
 
   Again, please make sure that the image is uncorrupted by comparing the md5sum
