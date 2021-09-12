@@ -44,7 +44,7 @@ After downloading the tar.gz directory, it is best to make sure the md5sum of th
 
 ```bash
 md5sum TestData4PipelineFull.tar.gz > downloaded_TestData4PipelineFull.tar.gz.md5
-diff -q TestData4PipelineFull.tar.gz.md5 downloaded_TestData4PipelineFull.tar.gz.md5
+diff -s TestData4PipelineFull.tar.gz.md5 downloaded_TestData4PipelineFull.tar.gz.md5
 ```
 
 which should return:
@@ -175,7 +175,7 @@ Please see below for additional details on acquiring these software pieces:
 
           ```bash
           md5sum WG1-pipeline-QC_wgpipeline.sif > downloaded_WG1-pipeline-QC_wgpipeline.sif.md5
-          diff -q WG1-pipeline-QC_wgpipeline.sif.md5 downloaded_WG1-pipeline-QC_wgpipeline.sif.md5
+          diff -s WG1-pipeline-QC_wgpipeline.sif.md5 downloaded_WG1-pipeline-QC_wgpipeline.sif.md5
           ```
 
           which should return:
