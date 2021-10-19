@@ -7,8 +7,10 @@
   - [**Required Input**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-input)
   - [**Required Software**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#required-software)
   - [**SNP Genotype Preprocessing**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#snp-genotype-preprocessing)
-  - [**Imputing on Sanger Imputation Server**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#imputing-on-sanger-imputation-server)
-  - [**Filtering for Demultiplexing and Doublet Removal**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal)
+    - [**Preparing to Run the Pipeline**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#preparing-to-run-the-pipeline)
+    - [**Running the Pipeline - Phase 1**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#running-the-pipeline---phase-1)
+    - [**Running the Pipeline - Final Run**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#running-the-pipeline---final-run)
+    - [**Results!**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#results)
   - [**Common Errors and How to Fix Them**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#common-errors-and-how-to-fix-them)
 
 ### [**2 - Demultiplexing and Doublet Removal**](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal)
