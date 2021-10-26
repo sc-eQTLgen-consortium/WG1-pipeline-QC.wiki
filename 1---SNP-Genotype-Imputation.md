@@ -42,6 +42,10 @@ If you get anything else, the download was probably incomplete and you should tr
 tar xvzf eQTLGenImpRef.tar.gz
 ```
 
+> ### IMPORTANT
+> 
+> Some HPCs limit the amount of time that a command can run on a head node, causing it to stop/fail part way through so it is best to untar by using a submission script.
+
 Now you should have the references that are needed to impute the SNP genotype data. You will have the following directory structure:
 
 ```bash
