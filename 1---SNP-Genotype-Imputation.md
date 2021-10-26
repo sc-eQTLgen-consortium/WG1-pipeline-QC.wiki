@@ -400,7 +400,7 @@ Now that we have provided the manual information that is required, we can run th
 
 
 
-1. Next, let's run those two new jobs:
+1. Next, let's run those new jobs:
     - *** Remember that you may need to change the cluster command dependent on your job submission platform. This example is the job submission command for an SGE cluster. ***
     ```bash
     nohup \
@@ -425,6 +425,11 @@ Now that we have provided the manual information that is required, we can run th
             -V" \
       > $LOG/nohup_`date +%Y-%m-%d.%H:%M:%S`.log &
     ```
+> #### IMPORTANT
+>
+> Some HPCs have java memory options preset which may interfere with some jobs and cause them to fail (specifically the `harmonize_hg38` rule).
+> See the [Common Errors and How to Fix Them](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#common-errors-and-how-to-fix-them) section for a way to fix this.
+
 
 ## Results!
 After running those jobs, you should be done! 
@@ -493,6 +498,11 @@ The most important directories and results are:
     ```bash
     export OMP_NUM_THREADS=1
     export USE_SIMPLE_THREADED_LEVEL3=1
+    ```
+1. The `harmonize_hg38` step is failing due to lack of memory
+    This happens due to system presets for java which is over-riding the memory that is needed for the job. Check what your `$JAVA_OPTS` are set them to a larger Xmx before restarting the pipeline. For example:
+    ```bash
+    JAVA_OPTS="-Xms256m -Xmx25g"
     ```
 
 If you have any questions or issues while running the pipeline, feel free to open an [issue](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/issues) or directly email Drew Neavin (d.neavin @ garvan.org.au).
