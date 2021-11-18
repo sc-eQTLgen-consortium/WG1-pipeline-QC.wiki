@@ -89,13 +89,13 @@ The psam should look like this (and requires these headings):
 
    |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| genotyping_platform |	WGS_Available |	WES_Available |	Age |	Age_Range |	Study | smoking_status | hormonal_contraception_use_currently | menopause | pregnancy_status |
    |------|--------|--------|-------|---------|-------------------|---------|---------|--------|-------|--------|--------|-----|-----|------|-----|
-   | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	78 |	70 |	OneK1K| None |	None |	None |	None |
-   |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray |	 N |	N |	81	| 80 |	OneK1K | None |	None |	None |	None |
-   |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	89 |	80 |	OneK1K | None |	None |	None |	None |
-   |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	56 |	50 |	OneK1K | None |	None |	None |	None |
-   |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	|  N |	N |	53	| 50 |	OneK1K | None |	None |	None |	None |
-   |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray |		N |	N |	63 |	60 |	OneK1K | None |	None |	None |	None |
-   |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	76 |	70 |	OneK1K | None |	None |	None |	None |
+   | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	78 |	70 |	OneK1K| NA |	NA |	NA |	NA |
+   |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray |	 N |	N |	81	| 80 |	OneK1K | NA |	NA |	NA |	NA |
+   |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	89 |	80 |	OneK1K | NA |	NA |	NA |	NA |
+   |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	56 |	50 |	OneK1K | NA |	NA |	NA |	NA |
+   |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	|  N |	N |	53	| 50 |	OneK1K | NA |	NA |	NA |	NA |
+   |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray |		N |	N |	63 |	60 |	OneK1K | NA |	NA |	NA |	NA |
+   |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	76 |	70 |	OneK1K | NA |	NA |	NA |	NA |
    |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... |
 
 Key for column contents:
@@ -104,17 +104,17 @@ Key for column contents:
    - **PAT**: Within-family ID of father ('0' if father isn't in dataset)
    - **MAT**: Within-family ID of mother ('0' if mother isn't in dataset)
    - **SEX**: Sex code ('1' = male, '2' = female, '0' = unknown)
-   - **Provided_Ancestry**: reported ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian). If you don't know, use 'None'.
+   - **Provided_Ancestry**: reported ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian). If you don't know, use 'NA'.
    - **genotyping_platform**: array genotyping was done on
    - **wgs_available**: 'Y' or 'N'; whether whole genome sequencing is available
    - **wes_available**: 'Y' or 'N'; whether whole exome sequencing is available
    - **age**: age in years of integer, NaN if unknown.
    - **age_range**: age in decades - lower bound, NaN if unknown.
    - **Study**: name of the study this donor was included in.
-   - **smoking_status**: Whether the donor smokes or smoked in the past. Options are:'yes': smokes at time of sample collection, 'past': smoked in the past but not at time of sample collection, 'no': never smoked, 'None': unknown smoking status.
-   - **hormonal_contraception_use_currently**: whether the donor is currently using hormonal contraception. Options are: 'yes' (currently using hormonal contraception), 'no' (not  currently using hormonal contraception) or 'None' (unknown status of contraception use). Note that male donors must be coded as 'None'.
-   - **menopause**: Donor menopause status at the time of sample collection. Options are 'pre' (have not yet gone through menopause), 'menopause' (currently going through menopause), 'post' (completed menopause) or 'None' (unknown menopause status or male). *Note:* that male donors must be coded as 'None'.
-   - **pregnancy_status**: Donor pregnancy status at the time of sample collection. Options are 'yes' (pregnant at time of sample collection), 'no' (not pregnant at time of sample collection) or 'None' (unknown pregnancy status or male). *Note:* that male donors must be coded as 'None'.
+   - **smoking_status**: Whether the donor smokes or smoked in the past. Options are:'yes': smokes at time of sample collection, 'past': smoked in the past but not at time of sample collection, 'no': never smoked, 'NA': unknown smoking status.
+   - **hormonal_contraception_use_currently**: whether the donor is currently using hormonal contraception. Options are: 'yes' (currently using hormonal contraception), 'no' (not  currently using hormonal contraception) or 'NA' (unknown status of contraception use). Note that male donors must be coded as 'NA'.
+   - **menopause**: Donor menopause status at the time of sample collection. Options are 'pre' (have not yet gone through menopause), 'menopause' (currently going through menopause), 'post' (completed menopause) or 'NA' (unknown menopause status or male). *Note:* that male donors must be coded as 'NA'.
+   - **pregnancy_status**: Donor pregnancy status at the time of sample collection. Options are 'yes' (pregnant at time of sample collection), 'no' (not pregnant at time of sample collection) or 'NA' (unknown pregnancy status or male). *Note:* that male donors must be coded as 'NA'.
    - *Any additional metadata can be added as additional columns*
 
 # Required Software
