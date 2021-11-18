@@ -104,13 +104,17 @@ Key for column contents:
    - **PAT**: Within-family ID of father ('0' if father isn't in dataset)
    - **MAT**: Within-family ID of mother ('0' if mother isn't in dataset)
    - **SEX**: Sex code ('1' = male, '2' = female, '0' = unknown)
-   - **Provided_Ancestry**: reported ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian). If you don't know, you can fill this with any character string. 
+   - **Provided_Ancestry**: reported ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian). If you don't know, use 'None'.
    - **genotyping_platform**: array genotyping was done on
    - **wgs_available**: 'Y' or 'N'; whether whole genome sequencing is available
    - **wes_available**: 'Y' or 'N'; whether whole exome sequencing is available
-   - **age**: age in years of integer
-   - **age_range**: age in decades - lower bound
-   - **Study**: name of the study this donor was included in
+   - **age**: age in years of integer, NaN if unknown.
+   - **age_range**: age in decades - lower bound, NaN if unknown.
+   - **Study**: name of the study this donor was included in.
+   - **smoking_status**: Whether the donor smokes or smoked in the past. Options are:'Y': smokes at time of sample collection, 'past': smoked in the past but not at time of sample collection, 'no': never smoked, 'None': unknown smoking status.
+   - **hormonal_contraception_use_currently**:
+   - **menopause**:
+   - **pregnancy_status**:
    - *Any additional metadata can be added as additional columns*
 
 # Required Software
