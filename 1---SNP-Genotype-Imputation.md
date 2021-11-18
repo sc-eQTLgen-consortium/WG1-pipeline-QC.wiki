@@ -87,15 +87,15 @@ Your reference SNP genotype data will need to be supplied in the [plink2](https:
 The psam should look like this (and requires these headings):
 
 
-   |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| genotyping_platform |	WGS_Available |	WES_Available |	Age |	Age_Range |	Study |
-   |------|--------|--------|-------|---------|-------------------|---------|---------|--------|-------|--------|--------|
-   | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	78 |	70 |	OneK1K|
-   |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray |	 N |	N |	81	| 80 |	OneK1K |
-   |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	89 |	80 |	OneK1K |
-   |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	56 |	50 |	OneK1K |
-   |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	|  N |	N |	53	| 50 |	OneK1K |
-   |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray |		N |	N |	63 |	60 |	OneK1K |
-   |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	76 |	70 |	OneK1K |
+   |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| genotyping_platform |	WGS_Available |	WES_Available |	Age |	Age_Range |	Study | smoking_status | hormonal_contraception_use_currently | menopause | pregnancy_status |
+   |------|--------|--------|-------|---------|-------------------|---------|---------|--------|-------|--------|--------|-----|-----|------|-----|
+   | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	78 |	70 |	OneK1K| None |	None |	None |	None |
+   |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray |	 N |	N |	81	| 80 |	OneK1K | None |	None |	None |	None |
+   |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	89 |	80 |	OneK1K | None |	None |	None |	None |
+   |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	56 |	50 |	OneK1K | None |	None |	None |	None |
+   |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	|  N |	N |	53	| 50 |	OneK1K | None |	None |	None |	None |
+   |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray |		N |	N |	63 |	60 |	OneK1K | None |	None |	None |	None |
+   |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	76 |	70 |	OneK1K | None |	None |	None |	None |
    |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... |
 
 Key for column contents:
