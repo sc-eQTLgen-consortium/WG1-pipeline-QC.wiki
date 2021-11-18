@@ -108,8 +108,8 @@ Key for column contents:
    - **genotyping_platform**: array genotyping was done on
    - **wgs_available**: 'Y' or 'N'; whether whole genome sequencing is available
    - **wes_available**: 'Y' or 'N'; whether whole exome sequencing is available
-   - **age**: age in years of integer, NaN if unknown.
-   - **age_range**: age in decades - lower bound, NaN if unknown.
+   - **age**: age in years of integer, NA if unknown.
+   - **age_range**: age in decades - lower bound, NA if unknown.
    - **Study**: name of the study this donor was included in.
    - **smoking_status**: Whether the donor smokes or smoked in the past. Options are:'yes': smokes at time of sample collection, 'past': smoked in the past but not at time of sample collection, 'no': never smoked, 'NA': unknown smoking status.
    - **hormonal_contraception_use_currently**: whether the donor is currently using hormonal contraception. Options are: 'yes' (currently using hormonal contraception), 'no' (not  currently using hormonal contraception) or 'NA' (unknown status of contraception use). Note that male donors must be coded as 'NA'.
