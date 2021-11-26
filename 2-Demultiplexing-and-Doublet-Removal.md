@@ -170,8 +170,7 @@ Please see below for additional details on acquiring these software pieces:
           wget https://www.dropbox.com/s/4fzxah1vjcqbmm8/WG1-pipeline-QC_wgpipeline.sif.md5
           ```
 
-          After downloading the reference, it is best to make sure the md5sum of the `eQTLGenImpRef.tar.gz` file matches the md5sum in the 
-          `eQTLGenImpRef.tar.gz.md5`:
+          After downloading the image, it is best to make sure the md5sum of the `WG1-pipeline-QC_wgpipeline.sif` file matches the md5sum in the `WG1-pipeline-QC_wgpipeline.sif.md5`:
 
           ```bash
           md5sum WG1-pipeline-QC_wgpipeline.sif > downloaded_WG1-pipeline-QC_wgpipeline.sif.md5
@@ -213,7 +212,7 @@ Ideally you would just run the pipeline and it would output all of those results
     - This file has all the parameters that you can change for the pipeline. However, most of the parameters shouldn't require editing so we have organized them into 4 main categories:
       - File locations on your system that require your input (Requires user input)
 
-      ![image](https://user-images.githubusercontent.com/44268007/95427510-67b9bb80-0993-11eb-9924-495d8a91d787.png)
+      ![image](https://user-images.githubusercontent.com/44268007/143512964-622915e3-ac30-43fc-8f71-6fc48e52d705.png)
 
       - Parameters that more often need to be edited but are not required to be changed (Mostly includes the number of threads and amount of memory to use)
 
