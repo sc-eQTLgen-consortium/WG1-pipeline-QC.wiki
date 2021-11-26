@@ -90,6 +90,7 @@ Another SLURM example where file latency causes issues with snakemakes ability t
 
 
 ## LSF Example
+Here is an example of a submission for a LSF cluster. Of course, you may have to update it based on how your cluster has been set up.
   ```bash
   nohup \
   snakemake \
