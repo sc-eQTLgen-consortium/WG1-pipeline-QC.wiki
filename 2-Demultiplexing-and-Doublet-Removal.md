@@ -774,7 +774,7 @@ A number of QC figures of the singlet droplets have also been produced. These ca
       1. Finally, you can update the order of the SNPs in the file to match the order of the chromosomes in the header with picard. Again, you can run this directly from the singularity image: 
 
           ```bash
-          singularity exec --bind $BIND_DIR $SIF java -jar picard.jar SortVcf \
+          singularity exec --bind $BIND_DIR $SIF java -jar /opt/picard/build/libs/picard.jar SortVcf \
             I=imputed_hg38_R2_0.3_MAF0.05_exons_sorted_reheader.vcf \
             O=imputed_hg38_R2_0.3_MAF0.05_exons_sorted_reheader_reorder.vcf
           ```
