@@ -90,6 +90,13 @@ TestData4PipelineFull
 1. **Reference genotypes vcf**
     - The vcf should be imputed, filtered for minor allele frequency >= 0.05 and filtered for SNPs that overlap exons. Instructions on preparation of this file are on the [SNP Genotype Imputation](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/1---SNP-Genotype-Imputation#filtering-for-demultiplexing-and-doublet-removal) tab.
     - The vcf provided in the test dataset is the `TestData4PipelineFull/test_dataset.vcf` file
+    > ### IMPORTANT
+    > 
+    > This file must NOT be gzipped as souporcell cannot handle vcf.gz files
+
+    > ### IMPORTANT
+    > 
+    > `popscle` will error if the order of the chromosomes in this vcf do not match those in your bam file or if your bam uses "chr" encoding ("chr1" instead of "1"). Please check for these possible discrepances and fix the order in the vcf if they do not match. Example code for this is available in the third entry of [Common Errors and How to Fix them](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#common-errors-and-how-to-fix-them)
     
 1. **Cellranger output directory**
     - The pipeline assumes a cellranger output or a similar directory structure to below that contains these files:
@@ -284,7 +291,12 @@ If you are comfortable with using [Snakemake](https://snakemake.readthedocs.io/e
     - The name of the pool we are using in this example is "test_dataset"
     - As you can see, the jobs for each of the softwares are independent of one another
 
-1. Next we can actually submit the pipeline so that each of the jobs are run. I don't recommend running this pipeline locally because because it will require many parallel jobs, some of which could use upwards of 250GB of memory. Therefore, you can ask [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to run each independent job as a separate cluster submission with the following code (or some variation of it depending on your system):  
+1. Next we can actually submit the pipeline so that each of the jobs are run. I don't recommend running this pipeline locally because because it will require many parallel jobs, some of which could use upwards of 250GB of memory. Therefore, you can ask [Snakemake](https://snakemake.readthedocs.io/en/stable/getting_started/installation.html) to run each independent job as a separate cluster submission with the following code (or some variation of it depending on your system).
+
+    > ### IMPORTANT
+    > 
+    > If the chromosomes in your vcf are not in the same order as your bam file, you will receive an error from `popscle`. We have provided some instructions on how this can be fixed in third entry of the (Common Errors and How to Fix Them Section)[https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/wiki/2-Demultiplexing-and-Doublet-Removal#common-errors-and-how-to-fix-them]
+
     ```bash
     nohup \
       snakemake \
@@ -729,12 +741,49 @@ A number of QC figures of the singlet droplets have also been produced. These ca
       - On our HPC, this happens often for popscle-pileup and results in a core dump file. If you find the same on your system, you may need to increase the memory allotment in the configuration yaml
 
 
-1. **I am getting an error from the popscle_pileup step telling me that my chromosome ordering is different in my vcf and my bam:**
-    ```
+1. **I am getting an error from the `popscle_pileup` step telling me that my chromosome ordering is different in my vcf and my bam:**
+    ```bash
     FATAL ERROR - 
     [E:int32_t cmdCramDscPileup(int32_t, char**)] Your VCF/BCF files and SAM/BAM/CRAM files have different ordering of chromosomes. 
     SAM/BAM/CRAM file has 19 before 2, but VCF/BCF file has 19 after 2
     ```
+
+    - This error happens when the order of the chromosomes in the SNP genotype vcf are not in the same order as those in your bam file.
+    - To fix this, you will have to first reorder the chromosomes in the vcf header and then reorder the chromosomes in the SNP genotypes by the chromosome order in the header. If your bam uses "chr" encoding for chromosomes ("chr1" instead of "1"), then you will also have to update the vcf to have a "chr" before each chromosome number.
+
+      1. Update the header with `bcftools reheader` using the fai from the reference that was used to align reads for the single cell data. We recommend using bcftools from the singularity image to do this since this functionality is only available in more recent t `bcftools`:
+
+          ```bash
+          singularity exec --bind $BIND_DIR $SIF bcftools reheader -f $FAI imputed_hg38_R2_0.3_MAF0.05_exons_sorted.vcf > imputed_hg38_R2_0.3_MAF0.05_exons_sorted_reheader.vcf
+          ```
+
+          > #### NOTE
+          >
+          > Where `$BIND_DIR` is the path to a parent directory of all the files being used in the command, `$SIF` is the path to the singularity image.if not all your files are below the directory you are running from and `$FAI` is the path to your fast fai file.
+
+      1. *Optional*: if your bam file uses chr encoding for the chromosomes (*ie* "chr1" instead of "1"), you will also need to add chr onto the beginning of each chromosome in the vcf which you can do with the following code:
+
+          ```bash
+          awk '{
+          if($0 !~ /^#/)
+              print "chr"$0;
+          else print $0
+          }' imputed_hg38_R2_0.3_MAF0.05_exons_sorted_reheader.vcf > imputed_hg38_R2_0.3_MAF0.05_exons_sorted_reheader_chr.vcf
+          ```
+
+      1. Finally, you can update the order of the SNPs in the file to match the order of the chromosomes in the header with picard. Again, you can run this directly from the singularity image: 
+
+          ```bash
+          singularity exec --bind $BIND_DIR $SIF java -jar picard.jar SortVcf \
+            I=imputed_hg38_R2_0.3_MAF0.05_exons_sorted_reheader.vcf \
+            O=imputed_hg38_R2_0.3_MAF0.05_exons_sorted_reheader_reorder.vcf
+          ```
+
+          > #### NOTE
+          >
+          > Where `$BIND_DIR` is the path to a parent directory of all the files being used in the command and `$SIF` is the path to the singularity image.if not all your files are below the directory you are running from.
+
+
 
 1. **Some of my rules are running fine but DoubletDetection and scrublet are returning core dumps and segmentation faults, I don't know what to do?**
     - We have found that there are some environment variables that need to be set for OpenBLAS when running from snakemake built in conda. You can set these variables by running the following code in your terminal before executing your snakemake command:
