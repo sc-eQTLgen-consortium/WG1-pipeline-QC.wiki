@@ -87,15 +87,15 @@ Your reference SNP genotype data will need to be supplied in the [plink2](https:
 The psam should look like this (and requires these headings):
 
 
-   |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| genotyping_platform |	WGS_Available |	WES_Available |	Age |	Age_Range |	Study | smoking_status | hormonal_contraception_use_currently | menopause | pregnancy_status |
+   |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| genotyping_platform | array_available |	wgs_available |	wes_available |	age |	age_range |	Study | smoking_status | hormonal_contraception_use_currently | menopause | pregnancy_status |
    |------|--------|--------|-------|---------|-------------------|---------|---------|--------|-------|--------|--------|-----|-----|------|-----|
-   | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	78 |	70 |	OneK1K| NA |	NA |	NA |	NA |
-   |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray |	 N |	N |	81	| 80 |	OneK1K | NA |	NA |	NA |	NA |
-   |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	89 |	80 |	OneK1K | NA |	NA |	NA |	NA |
-   |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	56 |	50 |	OneK1K | NA |	NA |	NA |	NA |
-   |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray	|  N |	N |	53	| 50 |	OneK1K | NA |	NA |	NA |	NA |
-   |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray |		N |	N |	63 |	60 |	OneK1K | NA |	NA |	NA |	NA |
-   |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray	| 	N |	N |	76 |	70 |	OneK1K | NA |	NA |	NA |	NA |
+   | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray | Y	| 	N |	N |	78 |	70 |	OneK1K| NA |	NA |	NA |	NA |
+   |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray | Y |	 N |	N |	81	| 80 |	OneK1K | NA |	NA |	NA |	NA |
+   |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray | Y 	| 	N |	N |	89 |	80 |	OneK1K | NA |	NA |	NA |	NA |
+   |39   |   39  |    0  |     0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray | Y 	| 	N |	N |	56 |	50 |	OneK1K | NA |	NA |	NA |	NA |
+   |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray | Y 	|  N |	N |	53	| 50 |	OneK1K | NA |	NA |	NA |	NA |
+   |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray | Y  |		N |	N |	63 |	60 |	OneK1K | NA |	NA |	NA |	NA |
+   |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray | Y 	| 	N |	N |	76 |	70 |	OneK1K | NA |	NA |	NA |	NA |
    |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... |
 
 Key for column contents:
@@ -106,6 +106,7 @@ Key for column contents:
    - **SEX**: Sex code ('1' = male, '2' = female, '0' = unknown)
    - **Provided_Ancestry**: reported ancestry ('AFR' = African, 'AMR' = Ad Mixed American, 'EAS' = East Asian, 'EUR' = European, 'SAS' = South Asian). If you don't know, use 'NA'.
    - **genotyping_platform**: array genotyping was done on
+   - **array_available**: 'Y' or 'N'; whether SNP genotype array is available for this sample
    - **wgs_available**: 'Y' or 'N'; whether whole genome sequencing is available
    - **wes_available**: 'Y' or 'N'; whether whole exome sequencing is available
    - **age**: age in years of integer, NA if unknown.
