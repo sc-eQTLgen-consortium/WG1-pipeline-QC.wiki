@@ -248,6 +248,6 @@ Congrats! The object you saved after [QC metric filtering](https://github.com/sc
   - percent.rb: Percent of genes that are ribosomal per droplet
   - If you calculated MADs for filtering, columns indicating whether they are an outlier ("Outlier") or not ("NotOutlier") will also be present in the meta.data. Note that all "Outliers" should have been removed so only cells labled as "NotOutlier" should be present. 
 
-Now you can move to cell type prediction.
+These final QC-filterd seurat objects can now be integrated with the cell type classifications from [Working Group 2](https://github.com/sc-eQTLgen-consortium/WG2-pipeline-classification).
 
 If you have any questions or issues while running the pipeline, feel free to open an [issue](https://github.com/sc-eQTLgen-consortium/WG1-pipeline-QC/issues) or directly email Drew Neavin (d.neavin @ garvan.org.au).
