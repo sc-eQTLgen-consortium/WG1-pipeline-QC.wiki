@@ -88,7 +88,7 @@ The psam should look like this (and requires these headings):
 
 
    |#FID  |  IID   |  PAT   |  MAT  |   SEX   |  Provided_Ancestry| genotyping_platform | array_available |	wgs_available |	wes_available |	age |	age_range |	Study | smoking_status | hormonal_contraception_use_currently | menopause | pregnancy_status |
-   |------|--------|--------|-------|---------|-------------------|---------|---------|--------|-------|--------|--------|-----|-----|------|-----|
+   |------|--------|--------|-------|---------|-------------------|---------|---------|--------|-------|--------|--------|-----|-----|------|-----|-----|
    | 113  |   113  |   0  |     0  |     1    |   EUR| IlluminaInfiniumGlobalScreeningArray | Y	| 	N |	N |	78 |	70 |	OneK1K| NA |	NA |	NA |	NA |
    |349   |  350  |   0   |    0  |     1   |    EUR| IlluminaInfiniumGlobalScreeningArray | Y |	 N |	N |	81	| 80 |	OneK1K | NA |	NA |	NA |	NA |
    |352  |   353  |   0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray | Y 	| 	N |	N |	89 |	80 |	OneK1K | NA |	NA |	NA |	NA |
@@ -96,7 +96,7 @@ The psam should look like this (and requires these headings):
    |40  |    40  |    0   |    0   |    2   |    EUR| IlluminaInfiniumGlobalScreeningArray | Y 	|  N |	N |	53	| 50 |	OneK1K | NA |	NA |	NA |	NA |
    |41  |    41  |    0   |    0   |    1  |     EUR| IlluminaInfiniumGlobalScreeningArray | Y  |		N |	N |	63 |	60 |	OneK1K | NA |	NA |	NA |	NA |
    |42   |   42   |   0   |    0    |   2  |     EUR| IlluminaInfiniumGlobalScreeningArray | Y 	| 	N |	N |	76 |	70 |	OneK1K | NA |	NA |	NA |	NA |
-   |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... |
+   |...   | ...    | ...    | ...   | ...     | ...   | ... | ... | ... | ... | ... | ... | ... |
 
 Key for column contents:
    - **#FID**: Family ID
