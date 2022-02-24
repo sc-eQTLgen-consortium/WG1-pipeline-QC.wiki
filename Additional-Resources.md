@@ -1,3 +1,6 @@
+# Please note that the documentation is being moved to [Read the Docs](https://wg1-pipeline-qc.readthedocs.io/en/latest/). The documentation there is currently the same as the documentation here on the wiki. The documention here will be removed upon the next release of the pipeline.
+
+
 # References 
 
 ## Fasta Reference
